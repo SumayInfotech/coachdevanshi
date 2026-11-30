@@ -143,14 +143,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // If pathway has no protocol or is not applicable
     if (slug == "not-applicable" || (item != null && item.hasProtocol == false)) {
-      return const SelectPathwayScreen();
+      return const SelectPathwayScreen(isBack: true);
     }
 
     if (uuid.isEmpty && title.isEmpty) {
-      return const SelectPathwayScreen();
+      return const SelectPathwayScreen(isBack: true);
     }
 
-    return const SelectPathwayScreen();
+    return const SelectPathwayScreen(isBack: true);
   }
 
   Future<void> _navigateToPathway(PlanPathway? pathway) async {
@@ -158,9 +158,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final String targetTitle = (pathway?.title ?? pathway?.value ?? "").trim();
 
     if (targetUuid.isEmpty && targetTitle.isEmpty) {
-      navigation.pushSlideAnimation(
-        context,
-        const SelectPathwayScreen(),
+      navigation.pushSlideAnimation(context,
+        const SelectPathwayScreen(isBack: true),
         onValue: (_) => callDashboardAPI(),
       );
       return;
@@ -199,10 +198,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
 
     if (!mounted) return;
-    navigation.pushSlideAnimation(
-      context,
-      targetScreen,
-      onValue: (_) => callDashboardAPI(),
+    navigation.pushSlideAnimation(context,
+      targetScreen, onValue: (_) => callDashboardAPI(),
     );
   }
 
