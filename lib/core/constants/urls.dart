@@ -22,6 +22,7 @@ class Urls {
   static String onboardingChapter({required String chapterId}) => "$baseUrl/onboarding/chapters/$chapterId";
 
   static const dashboard = "$baseUrl/dashboard";
+  static const homeTourComplete = "$baseUrl/home-tour/complete";
 
 
   static const dailyCheckins = "$baseUrl/daily-checkins";
@@ -52,4 +53,7 @@ class Urls {
 
   static const sendTextMessage = "$baseUrl/chat/messages";
   static const getMessage = "$baseUrl/chat/messages";
+
+
+  static const plans = "$baseUrl/plans";
 }

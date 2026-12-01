@@ -40,8 +40,10 @@ import 'profile/upload_blood_report/upload_blood_report_bloc.dart';
 import 'profile/get_blood_reports/get_blood_reports_bloc.dart';
 import 'profile/delete_file_blood_reports/delete_file_blood_reports_bloc.dart';
 import 'home/daily_checkin/daily_checkin_bloc.dart';
-import 'home/save_daily_checkin/save_daily_checkin_bloc.dart';
 import 'home/health_sync/health_sync_bloc.dart';
+import 'home/home_tour/home_tour_bloc.dart';
+import 'home/plans/plans_bloc.dart';
+import 'home/save_daily_checkin/save_daily_checkin_bloc.dart';
 import 'notifications/notifications_bloc.dart';
 import 'notifications/mark_read/mark_notification_read_bloc.dart';
 import 'chat/chat_bloc.dart';
@@ -156,6 +158,12 @@ List<SingleChildWidget> blocProviders() {
       ),
       BlocProvider(
         create: (context) => MarkNotificationReadBloc(homeRepo: homeRepo),
+      ),
+      BlocProvider(
+        create: (context) => PlansBloc(homeRepo: homeRepo),
+      ),
+      BlocProvider(
+        create: (context) => HomeTourBloc(homeRepo: homeRepo),
       ),
     ],
 

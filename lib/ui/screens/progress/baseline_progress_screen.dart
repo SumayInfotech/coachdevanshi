@@ -11,10 +11,12 @@ import '../../../core/constants/urls.dart';
 import '../../../core/constants/utils.dart';
 import '../../../core/models/progress/weekly_checkin_model.dart';
 import '../../../core/services/loader_service.dart';
+import '../../../core/services/plan_guard_service.dart';
 import '../../widgets/common_app_bar.dart';
 import '../../widgets/common_button.dart';
 import '../../widgets/common_text.dart';
 import '../../widgets/common_text_field.dart';
+import '../../widgets/plan_expired_banner.dart';
 import '../bottom_bar_screen.dart';
 import '../profile/widget/profile_section_card.dart';
 import 'track_weekly_progress_screen.dart';
@@ -272,6 +274,13 @@ class _BaselineProgressScreenState extends State<BaselineProgressScreen> {
   }
 
   void _onSave() {
+    if (PlanGuard.blockIfPlanExpired(
+      context,
+      message: "Your plan has expired. Please renew your plan to submit weekly check-ins.",
+    )) {
+      return;
+    }
+
     if (_validate()) {
       LoaderService.show(context);
 
@@ -445,6 +454,7 @@ class _BaselineProgressScreenState extends State<BaselineProgressScreen> {
           body: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             children: [
+              const PlanExpiredBanner(),
               // Measurement Date
               _buildDateSection(),
               const SizedBox(height: 24),

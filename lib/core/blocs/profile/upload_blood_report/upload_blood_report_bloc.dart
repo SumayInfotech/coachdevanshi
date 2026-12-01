@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../repository/profile_repo.dart';
+import '../../../services/plan_guard_service.dart';
 import 'upload_blood_report_event.dart';
 import 'upload_blood_report_state.dart';
 
@@ -17,6 +18,11 @@ class UploadBloodReportBloc extends Bloc<UploadBloodReportEvent, UploadBloodRepo
     UserUploadBloodReportEvent event,
     Emitter<UploadBloodReportState> emit,
   ) async {
+    if (PlanGuard.isPlanExpired) {
+      emit(const UploadBloodReportFailed(message: PlanGuard.defaultExpiredMessage));
+      return;
+    }
+
     emit(UploadBloodReportLoading());
 
     final response = await profileRepo.uploadBloodReport(

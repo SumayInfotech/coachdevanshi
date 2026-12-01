@@ -3,34 +3,26 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/blocs/coach/pathways/pathways_bloc.dart';
-import '../../../core/blocs/coach/pathways/pathways_event.dart';
-import '../../../core/blocs/coach/pathways/pathways_state.dart';
 import '../../../core/blocs/home/dashboard/dashboard_bloc.dart';
 import '../../../core/blocs/home/health_sync/health_sync_bloc.dart';
+import '../../../core/blocs/home/home_tour/home_tour_bloc.dart';
 import '../../../core/constants/urls.dart';
 import '../../../core/constants/utils.dart';
-import '../../../core/models/coach/pathways_model.dart';
 import '../../../core/models/home/dashboard_model.dart';
 import '../../../core/services/health_service.dart';
 import '../../../core/services/loader_service.dart';
+import '../../../core/services/plan_guard_service.dart';
 import '../../../main.dart';
+import '../../widgets/app_tour_overlay.dart';
 import '../../widgets/common_button.dart';
 import '../../widgets/common_text.dart';
 import '../bottom_bar_screen.dart';
-import '../chat/chat_screen.dart';
-import '../coach/fat_loss_inch_loss_screen.dart';
-import '../coach/gut_reset_protocol_screen.dart';
-import '../coach/healthy_weight_gain_screen.dart';
-import '../coach/maintenance_lifestyle_screen.dart';
-import '../coach/reproductive_life_stage_screen.dart';
-import '../coach/rooted_recovery_screen.dart';
-import '../coach/select_pathway_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../profile/blood_report_upload_screen.dart';
 import '../profile/update_profile_screen.dart';
 import '../progress/three_day_food_diary_screen.dart';
 import '../progress/track_weekly_progress_screen.dart';
+import 'plan_history_screen.dart';
 import 'widgets/greeting_banner.dart';
 import 'widgets/home_header_bar.dart';
 import 'widgets/home_shimmer_loading.dart';
@@ -50,13 +42,112 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   DashboardModel? dashboardModel;
-  PathwaysModel? _pathwaysModel;
+  // PathwaysModel? _pathwaysModel;
+
+  final AppTourController _tourController = AppTourController();
+  bool _hasTriggeredTour = false;
+
+  final GlobalKey _profileKey = GlobalKey();
+  final GlobalKey _notificationKey = GlobalKey();
+  final GlobalKey _planCardKey = GlobalKey();
+  final GlobalKey _coachNoteKey = GlobalKey();
+  final GlobalKey _todayOverviewKey = GlobalKey();
+  final GlobalKey _todayActionsKey = GlobalKey();
+  final GlobalKey _quickAccessKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
     callDashboardAPI();
-    callGetPathwaysAPI();
+    // callGetPathwaysAPI();
+  }
+
+  @override
+  void dispose() {
+    _tourController.dismiss();
+    super.dispose();
+  }
+
+  void _maybeStartHomeTour() {
+    if (_hasTriggeredTour || _tourController.isShowing) return;
+    if (dashboardModel?.data?.isHomeTourCompleted != false) return;
+
+    _hasTriggeredTour = true;
+    Future.delayed(const Duration(milliseconds: 550), () {
+      if (!mounted) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      if (userData.value?.isProfileCompleted == false) return;
+      if (bottomPageController.hasClients &&
+          bottomPageController.page != null &&
+          bottomPageController.page!.round() != BottomBarScreenIndex.home) {
+        return;
+      }
+
+      final steps = <AppTourStep>[
+        AppTourStep(
+          targetKey: _profileKey,
+          title: "Your Profile",
+          description: "View and update your profile details, preferences, and connected health apps anytime.",
+          icon: Icons.person_outline_rounded,
+          isCircle: true,
+          padding: const EdgeInsets.all(6),
+        ),
+        AppTourStep(
+          targetKey: _notificationKey,
+          title: "Notifications",
+          description: "Stay updated with reminders, coach notes, and important plan notifications.",
+          icon: Icons.notifications_none_rounded,
+          isCircle: true,
+          padding: const EdgeInsets.all(6),
+        ),
+        AppTourStep(
+          targetKey: _planCardKey,
+          title: "Your Active Plan",
+          description: "Track your plan timeline and progress percentage. Tap this card anytime to see your full plan & payment history.",
+          icon: Icons.workspace_premium_outlined,
+          borderRadius: 24,
+        ),
+        AppTourStep(
+          targetKey: _coachNoteKey,
+          title: "Note from Coach",
+          description: "Read personalized guidance, tips, and notes shared directly by Coach Devanshi.",
+          icon: Icons.format_quote_rounded,
+          borderRadius: 20,
+        ),
+        AppTourStep(
+          targetKey: _todayOverviewKey,
+          title: "Today's Overview",
+          description: "Keep an eye on your daily steps, weight tracking, and daily/weekly check-in status.",
+          icon: Icons.insights_rounded,
+          borderRadius: 20,
+        ),
+        AppTourStep(
+          targetKey: _todayActionsKey,
+          title: "Daily & Weekly Check-ins",
+          description: "Log your quick daily micro check-in or fill out your weekly progress check-in in one tap.",
+          icon: Icons.check_circle_outline_rounded,
+          borderRadius: 24,
+        ),
+        AppTourStep(
+          targetKey: _quickAccessKey,
+          title: "Quick Access",
+          description: "Jump straight to your 3-Day Food Diary, Progress Photos, or Blood Report uploads.",
+          icon: Icons.grid_view_rounded,
+          borderRadius: 20,
+        ),
+      ];
+
+      _tourController.start(
+        context: context,
+        steps: steps,
+        onFinish: () {
+          if (!mounted) return;
+          BlocProvider.of<HomeTourBloc>(context).add(
+            const CompleteHomeTourEvent(url: Urls.homeTourComplete),
+          );
+        },
+      );
+    });
   }
 
   void callDashboardAPI() {
@@ -67,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void callGetPathwaysAPI() {
+  /*void callGetPathwaysAPI() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final state = BlocProvider.of<PathwaysBloc>(context).state;
       if (state is PathwaysSuccess) {
@@ -78,9 +169,9 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }
     });
-  }
+  }*/
 
-  PathwayItem? _findPathwayItem(PathwaysModel? pathwaysModel, String targetUuid, String targetTitle) {
+  /*PathwayItem? _findPathwayItem(PathwaysModel? pathwaysModel, String targetUuid, String targetTitle) {
     if (pathwaysModel?.data?.groups == null) return null;
 
     final lowerTitle = targetTitle.toLowerCase().trim();
@@ -113,11 +204,10 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       }
     }
-
     return null;
-  }
+  }*/
 
-  Widget _resolveScreenForPathway({
+  /*Widget _resolveScreenForPathway({
     required PathwayItem? item,
     required String fallbackUuid,
     required String fallbackTitle,
@@ -151,9 +241,9 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return const SelectPathwayScreen(isBack: true);
-  }
+  }*/
 
-  Future<void> _navigateToPathway(PlanPathway? pathway) async {
+  /*Future<void> _navigateToPathway(PlanPathway? pathway) async {
     final String targetUuid = (pathway?.uuid ?? "").trim();
     final String targetTitle = (pathway?.title ?? pathway?.value ?? "").trim();
 
@@ -201,9 +291,16 @@ class _HomeScreenState extends State<HomeScreen> {
     navigation.pushSlideAnimation(context,
       targetScreen, onValue: (_) => callDashboardAPI(),
     );
-  }
+  }*/
 
   Future<void> _handleHealthSync() async {
+    if (PlanGuard.blockIfPlanExpired(
+      context,
+      message: "Your plan has expired. Please renew your plan to sync health data.",
+    )) {
+      return;
+    }
+
     LoaderService.show(context);
     final payload = await HealthService.getTodayHealthSyncPayload();
     if (!mounted) return;
@@ -237,6 +334,7 @@ class _HomeScreenState extends State<HomeScreen> {
               setState(() {
                 dashboardModel = state.model;
               });
+              _maybeStartHomeTour();
             } else if (state is DashboardFailed) {
               LoaderService.hide();
               appLog(state.message);
@@ -247,6 +345,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   message: state.message.isNotEmpty ? state.message : "Failed to load dashboard data.",
                 );
               }
+            }
+          },
+        ),
+        BlocListener<HomeTourBloc, HomeTourState>(
+          listener: (context, state) {
+            if (state is HomeTourSuccess) {
+              appPrint("Home tour marked completed");
+            } else if (state is HomeTourFailed) {
+              appLog(name: "HomeTourBloc Failed", state.message);
             }
           },
         ),
@@ -271,13 +378,13 @@ class _HomeScreenState extends State<HomeScreen> {
             }
           },
         ),
-        BlocListener<PathwaysBloc, PathwaysState>(
+        /*BlocListener<PathwaysBloc, PathwaysState>(
           listener: (context, state) {
             if (state is PathwaysSuccess) {
               _pathwaysModel = state.model;
             }
           },
-        ),
+        ),*/
       ],
       child: Scaffold(
         backgroundColor: appColors.bgColor,
@@ -286,6 +393,8 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               // Top Header Bar
               HomeHeaderBar(
+                profileKey: _profileKey,
+                notificationKey: _notificationKey,
                 hasUnreadNotifications: (dashboardModel?.data?.unreadNotifications ?? 0) > 0,
                 onProfileTap: () => navigation.pushSlideAnimation(context, const UpdateProfileScreen()),
                 onNotificationTap: () => navigation.push(context, const NotificationsScreen()),
@@ -297,9 +406,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     BlocProvider.of<DashboardBloc>(context).add(
                       const UserDashboardEvent(url: Urls.dashboard),
                     );
-                    BlocProvider.of<PathwaysBloc>(context).add(
+                    /*BlocProvider.of<PathwaysBloc>(context).add(
                       const UserGetPathwaysEvent(url: Urls.pathways),
-                    );
+                    );*/
                   },
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -367,18 +476,22 @@ class _HomeScreenState extends State<HomeScreen> {
     final checkins = data?.checkins;
 
     final String? greetingText = (data != null && data.name != null && data.name!.isNotEmpty)
-        ? "${data.greeting ?? "Good morning"}, ${data.name}"
-        : null;
+      ? "${data.greeting ?? "Good morning"}, ${data.name}"
+      : null;
 
-    final String stepCount = today?.steps != null ? today!.steps.toString() : "--";
-    final String weightText = today?.weight != null ? "${today!.weight?.current} ${today.weight?.unit ?? 'kg'}" : "--";
+    final String stepCount = today?.steps != null
+      ? today!.steps.toString() : "--";
+
+    final String weightText = today?.weight != null
+      ? "${today!.weight?.current} ${today.weight?.unit ?? 'kg'}"
+      : "--";
 
     final String? microBadgeText = checkins?.micro?.status != null
-        ? (checkins!.micro!.status![0].toUpperCase() + checkins.micro!.status!.substring(1))
-        : null;
+      ? (checkins!.micro!.status![0].toUpperCase() + checkins.micro!.status!.substring(1))
+      : null;
     final String? weeklyBadgeText = checkins?.weekly?.status != null
-        ? (checkins!.weekly!.status![0].toUpperCase() + checkins.weekly!.status!.substring(1))
-        : null;
+      ? (checkins!.weekly!.status![0].toUpperCase() + checkins.weekly!.status!.substring(1))
+      : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,70 +511,89 @@ class _HomeScreenState extends State<HomeScreen> {
 
         // Your Plan Card (hidden if plan is null)
         if (plan != null) ...[
-          YourPlanCard(
-            planTag: "YOUR PLAN",
-            planTitle: plan.title ?? "",
-            durationSubtitle: "${plan.daysLeft ?? 0} days left • Ends on ${plan.endDateLabel ?? ""}",
-            progressPercent: ((plan.progressPercent ?? 0) / 100.0).clamp(0.0, 1.0),
-            showPhaseStatus: (plan.pathway?.title != null && plan.pathway!.title!.isNotEmpty) ||
+          KeyedSubtree(
+            key: _planCardKey,
+            child: YourPlanCard(
+              planTag: "YOUR PLAN",
+              planTitle: plan.title ?? "",
+              durationSubtitle: "${plan.daysLeft ?? 0} days left • Ends on ${plan.endDateLabel ?? ""}",
+              progressPercent: ((plan.progressPercent ?? 0) / 100.0).clamp(0.0, 1.0),
+              showPhaseStatus: (plan.pathway?.title != null && plan.pathway!.title!.isNotEmpty) ||
                 (plan.pathway?.value != null && plan.pathway!.value!.isNotEmpty),
-            phaseTitle: plan.pathway?.title ?? plan.pathway?.value ?? "",
-            statusText: plan.status ?? "Active",
-            onTap: () => _navigateToPathway(plan.pathway),
+              phaseTitle: plan.pathway?.title ?? plan.pathway?.value ?? "",
+              statusText: plan.status ?? "Active",
+              // onTap: () => _navigateToPathway(plan.pathway),
+              onTap: () => navigation.pushSlideAnimation(
+                context, const PlanHistoryScreen(),
+              ),
+            ),
           ),
           const SizedBox(height: 16),
         ],
 
         // Note from Coach Card (hidden if coach note is null or empty)
         if (data?.coachNote != null && data!.coachNote!.note!.trim().isNotEmpty) ...[
-          NoteFromCoachCard(
-            note: "“${data.coachNote!.note!.trim()}”",
-            onTap: () => appLog("Note from coach tapped"),
+          KeyedSubtree(
+            key: _coachNoteKey,
+            child: NoteFromCoachCard(
+              note: "“${data.coachNote!.note!.trim()}”",
+              onTap: () => appLog("Note from coach tapped"),
+            ),
           ),
           const SizedBox(height: 16),
         ],
 
         // Today's Overview Grid (hidden if today overview & checkins are null)
         if (today != null || checkins != null) ...[
-          TodayOverviewGrid(
-            stepCount: stepCount,
-            weightText: weightText,
-            microBadgeText: microBadgeText,
-            weeklyBadgeText: weeklyBadgeText,
-            isMicroDone: checkins?.micro?.isDone,
-            updatedTime: today?.stepsSyncedAt,
-            onStepsTap: () => appLog("Daily steps card tapped"),
-            onSyncTap: _handleHealthSync,
-            onWeightTap: () => appLog("Weight card tapped"),
-            onAddWeightTap: () => bottomPageController.jumpToPage(BottomBarScreenIndex.progress),
-            onMicroCheckinTap: () => bottomPageController.jumpToPage(BottomBarScreenIndex.checkIn),
-            onWeeklyCheckinTap: () => bottomPageController.jumpToPage(BottomBarScreenIndex.progress),
+          KeyedSubtree(
+            key: _todayOverviewKey,
+            child: TodayOverviewGrid(
+              stepCount: stepCount,
+              weightText: weightText,
+              weight: today?.weight,
+              microBadgeText: microBadgeText,
+              weeklyBadgeText: weeklyBadgeText,
+              isMicroDone: checkins?.micro?.isDone,
+              updatedTime: today?.stepsSyncedAt,
+              onStepsTap: () => appLog("Daily steps card tapped"),
+              onSyncTap: _handleHealthSync,
+              onWeightTap: () => appLog("Weight card tapped"),
+              onAddWeightTap: () => bottomPageController.jumpToPage(BottomBarScreenIndex.checkIn),
+              onMicroCheckinTap: () => bottomPageController.jumpToPage(BottomBarScreenIndex.checkIn),
+              onWeeklyCheckinTap: () => bottomPageController.jumpToPage(BottomBarScreenIndex.progress),
+            ),
           ),
           const SizedBox(height: 16),
         ],
 
         // Today's Actions (hidden if checkins is null)
         if (checkins != null) ...[
-          TodayActionsRow(
-            onLogMicroCheckIn: () => bottomPageController.jumpToPage(BottomBarScreenIndex.checkIn),
-            onFillWeeklyCheckIn: () => bottomPageController.jumpToPage(BottomBarScreenIndex.progress),
+          KeyedSubtree(
+            key: _todayActionsKey,
+            child: TodayActionsRow(
+              onLogMicroCheckIn: () => bottomPageController.jumpToPage(BottomBarScreenIndex.checkIn),
+              onFillWeeklyCheckIn: () => bottomPageController.jumpToPage(BottomBarScreenIndex.progress),
+            ),
           ),
           const SizedBox(height: 20),
         ],
 
         // Quick Access Grid (Food Diary, Progress Photos, Upload Reports)
-        QuickAccessGrid(
-          onFoodDiaryTap: () => navigation.push(context,
-            const ThreeDayFoodDiaryScreen()
-          ),
-          onProgressPhotosTap: () => navigation.push(context,
-            const TrackWeeklyProgressScreen(isBack: true),
-          ),
-          onUploadReportsTap: () => navigation.push(context,
-            const BloodReportUploadScreen(isBack: true),
-          ),
-          onChatTap: () => navigation.pushSlideAnimation(context,
-            const ChatScreen(),
+        KeyedSubtree(
+          key: _quickAccessKey,
+          child: QuickAccessGrid(
+            onFoodDiaryTap: () => navigation.push(context,
+              const ThreeDayFoodDiaryScreen()
+            ),
+            onProgressPhotosTap: () => navigation.push(context,
+              const TrackWeeklyProgressScreen(isBack: true),
+            ),
+            onUploadReportsTap: () => navigation.push(context,
+              const BloodReportUploadScreen(isBack: true),
+            ),
+            /*onChatTap: () => navigation.pushSlideAnimation(context,
+              const ChatScreen(),
+            ),*/
           ),
         ),
         const SizedBox(height: 28),

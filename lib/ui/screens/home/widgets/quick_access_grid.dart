@@ -68,14 +68,14 @@ class QuickAccessGrid extends StatelessWidget {
         iconColor: const Color(0xFF404A2F),
         onTap: onUploadReportsTap,
       ),
-      QuickAccessItem(
+      /*QuickAccessItem(
         title: "Chat",
         iconPath: appIcons.homeTileChat,
         iconBgColor: const Color(0xFFFFDADB).withValues(alpha: 0.5),
         fallbackIcon: Icons.chat,
         iconColor: appColors.primary,
         onTap: onChatTap,
-      ),
+      ),*/
     ];
 
     return Column(

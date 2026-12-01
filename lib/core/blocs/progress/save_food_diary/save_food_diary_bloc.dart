@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../models/common_model.dart';
 import '../../../repository/progress_repo.dart';
+import '../../../services/plan_guard_service.dart';
 
 part 'save_food_diary_event.dart';
 part 'save_food_diary_state.dart';
@@ -20,6 +21,11 @@ class SaveFoodDiaryBloc extends Bloc<SaveFoodDiaryEvent, SaveFoodDiaryState> {
     UserSaveFoodDiaryEvent event,
     Emitter<SaveFoodDiaryState> emit,
   ) async {
+    if (PlanGuard.isPlanExpired) {
+      emit(const SaveFoodDiaryFailed(message: PlanGuard.defaultExpiredMessage));
+      return;
+    }
+
     emit(SaveFoodDiaryLoading());
 
     final response = await progressRepo.saveFoodDiary(url: event.url, body: event.body);

@@ -20,12 +20,14 @@ import '../../../core/constants/urls.dart';
 import '../../../core/constants/utils.dart';
 import '../../../core/models/profile/blood_reports_model.dart';
 import '../../../core/services/loader_service.dart';
+import '../../../core/services/plan_guard_service.dart';
 import '../../widgets/common_app_bar.dart';
 import '../../widgets/common_button.dart';
 import '../../widgets/common_text.dart';
 import '../../widgets/common_text_field.dart';
 import '../../widgets/open_full_screen_image.dart';
 import '../../widgets/pdf_viewer_screen.dart';
+import '../../widgets/plan_expired_banner.dart';
 import '../bottom_bar_screen.dart';
 import 'widget/profile_section_card.dart';
 
@@ -438,6 +440,15 @@ class _BloodReportUploadScreenState extends State<BloodReportUploadScreen> {
 
   void _removeFile(int index) {
     final file = _uploadedFiles[index];
+    if (file.id != null &&
+        file.id!.isNotEmpty &&
+        PlanGuard.blockIfPlanExpired(
+          context,
+          message: "Your plan has expired. Please renew your plan to modify uploaded blood reports.",
+        )) {
+      return;
+    }
+
     commonDialog(
       context: context,
       icon: Icons.delete_outline_rounded,
@@ -493,6 +504,13 @@ class _BloodReportUploadScreenState extends State<BloodReportUploadScreen> {
   }
 
   void _onSave() {
+    if (PlanGuard.blockIfPlanExpired(
+      context,
+      message: "Your plan has expired. Please renew your plan to upload blood reports.",
+    )) {
+      return;
+    }
+
     if (_validate()) {
       LoaderService.show(context);
 
@@ -609,6 +627,7 @@ class _BloodReportUploadScreenState extends State<BloodReportUploadScreen> {
           body: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             children: [
+              const PlanExpiredBanner(),
               // Card 1: Report / Collection Date
               _buildReportDateSection(),
               const SizedBox(height: 16),

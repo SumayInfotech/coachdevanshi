@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:coach_devanshi_doshi/ui/screens/chat/chat_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,11 +14,11 @@ import '../../core/services/device_info_service.dart';
 import '../../core/services/health_service.dart';
 import '../../core/services/loader_service.dart';
 import '../../core/services/notification_service.dart';
+import '../../core/services/plan_guard_service.dart';
 import '../../core/services/preference_service.dart';
 import '../../main.dart';
 import '../widgets/common_text.dart';
 import 'check-in/daily_wellness_log_screen.dart';
-import 'coach/select_pathway_screen.dart';
 import 'home/home_screen.dart';
 import 'profile/client_onboarding_screen.dart';
 import 'progress/baseline_progress_screen.dart';
@@ -56,7 +57,8 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
     BottomBarItemData(label: "Home", icon: appIcons.home),
     BottomBarItemData(label: "Check-in", icon: appIcons.checkIn),
     BottomBarItemData(label: "Progress", icon: appIcons.progress),
-    BottomBarItemData(label: "Coach", icon: appIcons.coach),
+    // BottomBarItemData(label: "Coach", icon: appIcons.coach),
+    BottomBarItemData(label: "Chat", icon: appIcons.chat),
     BottomBarItemData(label: "Profile", icon: appIcons.profile),
   ];
 
@@ -91,7 +93,7 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
   }
 
   Future<void> _autoSyncHealthData() async {
-    if (_isHealthSyncing) return;
+    if (_isHealthSyncing || PlanGuard.isPlanExpired) return;
     _isHealthSyncing = true;
     try {
       final payload = await HealthService.getTodayHealthSyncPayload();
@@ -181,7 +183,8 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
             HomeScreen(),
             DailyWellnessLogScreen(),
             BaselineProgressScreen(),
-            SelectPathwayScreen(),
+            // SelectPathwayScreen(),
+            ChatScreen(),
             ClientOnboardingScreen(),
           ],
           onPageChanged: (value) {

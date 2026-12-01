@@ -20,6 +20,7 @@ import '../../../core/models/profile/onboarding_masters_model.dart';
 import '../../../core/services/auth_services.dart';
 import '../../../core/services/health_service.dart';
 import '../../../core/services/loader_service.dart';
+import '../../../core/services/plan_guard_service.dart';
 import '../../../core/services/preference_service.dart';
 import '../../widgets/common_button.dart';
 import '../../widgets/common_text.dart';
@@ -132,6 +133,13 @@ class _ClientOnboardingScreenState extends State<ClientOnboardingScreen> {
   }
 
   Future<void> _handleHealthSync() async {
+    if (PlanGuard.blockIfPlanExpired(
+      context,
+      message: "Your plan has expired. Please renew your plan to sync health data.",
+    )) {
+      return;
+    }
+
     LoaderService.show(context);
     final payload = await HealthService.getTodayHealthSyncPayload();
     if (!mounted) return;

@@ -9,7 +9,7 @@ class RestorativeQuoteCard extends StatelessWidget {
 
   const RestorativeQuoteCard({
     super.key,
-    this.quote = "“Small, grounded rituals build sustainable nourishment.”",
+    required this.quote,
   });
 
   @override

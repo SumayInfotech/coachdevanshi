@@ -1,3 +1,4 @@
+import 'package:coach_devanshi_doshi/ui/screens/home/plan_history_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -78,7 +79,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     if (action == "plan") {
       navigation.pop(context);
-      _navigateToPathwayScreen(item);
+      navigation.push(context, PlanHistoryScreen());
+      // _navigateToPathwayScreen(item);
     } else if (action == "home") {
       navigation.pop(context);
       bottomPageController.jumpToPage(BottomBarScreenIndex.home);

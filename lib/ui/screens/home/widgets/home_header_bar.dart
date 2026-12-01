@@ -9,12 +9,16 @@ class HomeHeaderBar extends StatelessWidget {
   final VoidCallback onProfileTap;
   final VoidCallback onNotificationTap;
   final bool hasUnreadNotifications;
+  final Key? profileKey;
+  final Key? notificationKey;
 
   const HomeHeaderBar({
     super.key,
     required this.onProfileTap,
     required this.onNotificationTap,
     this.hasUnreadNotifications = true,
+    this.profileKey,
+    this.notificationKey,
   });
 
   @override
@@ -28,15 +32,18 @@ class HomeHeaderBar extends StatelessWidget {
           buildInkWell(
             onTap: onProfileTap,
             borderRadius: BorderRadius.circular(50),
-            child: ValueListenableBuilder(
-              valueListenable: userData,
-              builder: (context, user, _) {
-                return ShowUserAvatar(
-                  size: 38,
-                  name: user?.name,
-                  image: user?.profileImage?.toString(),
-                );
-              },
+            child: Container(
+              key: profileKey,
+              child: ValueListenableBuilder(
+                valueListenable: userData,
+                builder: (context, user, _) {
+                  return ShowUserAvatar(
+                    size: 38,
+                    name: user?.name,
+                    image: user?.profileImage?.toString(),
+                  );
+                },
+              ),
             ),
           ),
           
@@ -55,6 +62,7 @@ class HomeHeaderBar extends StatelessWidget {
           GestureDetector(
             onTap: onNotificationTap,
             child: Stack(
+              key: notificationKey,
               clipBehavior: Clip.none,
               children: [
                 Container(

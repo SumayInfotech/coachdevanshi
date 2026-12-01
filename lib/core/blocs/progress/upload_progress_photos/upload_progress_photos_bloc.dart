@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../models/common_model.dart';
 import '../../../repository/progress_repo.dart';
+import '../../../services/plan_guard_service.dart';
 
 part 'upload_progress_photos_event.dart';
 part 'upload_progress_photos_state.dart';
@@ -20,6 +21,11 @@ class UploadProgressPhotosBloc extends Bloc<UploadProgressPhotosEvent, UploadPro
     UserUploadProgressPhotosEvent event,
     Emitter<UploadProgressPhotosState> emit,
   ) async {
+    if (PlanGuard.isPlanExpired) {
+      emit(const UploadProgressPhotosFailed(message: PlanGuard.defaultExpiredMessage));
+      return;
+    }
+
     emit(UploadProgressPhotosLoading());
 
     final response = await progressRepo.uploadProgressPhotos(url: event.url, body: event.body);

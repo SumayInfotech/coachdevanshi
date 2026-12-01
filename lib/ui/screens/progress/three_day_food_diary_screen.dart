@@ -7,12 +7,14 @@ import '../../../core/constants/urls.dart';
 import '../../../core/constants/utils.dart';
 import '../../../core/models/progress/food_diary_model.dart';
 import '../../../core/services/loader_service.dart';
+import '../../../core/services/plan_guard_service.dart';
 import '../../../core/blocs/progress/get_food_diary/get_food_diary_bloc.dart';
 import '../../../core/blocs/progress/save_food_diary/save_food_diary_bloc.dart';
 import '../../widgets/common_app_bar.dart';
 import '../../widgets/common_button.dart';
 import '../../widgets/common_text.dart';
 import '../../widgets/common_text_field.dart';
+import '../../widgets/plan_expired_banner.dart';
 
 class ThreeDayFoodDiaryScreen extends StatefulWidget {
   const ThreeDayFoodDiaryScreen({super.key});
@@ -277,6 +279,13 @@ class _ThreeDayFoodDiaryScreenState extends State<ThreeDayFoodDiaryScreen> {
   }
 
   void _onSave() {
+    if (PlanGuard.blockIfPlanExpired(
+      context,
+      message: "Your plan has expired. Please renew your plan to submit food diary entries.",
+    )) {
+      return;
+    }
+
     if (_validate()) {
       LoaderService.show(context);
 
@@ -434,6 +443,7 @@ class _ThreeDayFoodDiaryScreenState extends State<ThreeDayFoodDiaryScreen> {
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                 children: [
+                  const PlanExpiredBanner(),
                   _buildDaySelector(),
                   const SizedBox(height: 16),
                   _buildDateRecordCard(),

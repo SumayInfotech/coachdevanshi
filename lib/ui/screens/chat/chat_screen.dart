@@ -411,6 +411,11 @@ class _ChatScreenState extends State<ChatScreen> {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 
+  void _onBack(BuildContext context) {
+    bottomPageController.jumpToPage(BottomBarScreenIndex.home);
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<ChatBloc, ChatState>(
@@ -500,22 +505,29 @@ class _ChatScreenState extends State<ChatScreen> {
           );
         }
       },
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF9F6F0),
-        appBar: _buildChatAppBar(),
-        body: Column(
-          children: [
-            // Message List / State Area
-            Expanded(
-              child: _buildBodyContent(),
-            ),
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) return;
+          _onBack(context);
+        },
+        child: Scaffold(
+          backgroundColor: const Color(0xFFF9F6F0),
+          appBar: _buildChatAppBar(),
+          body: Column(
+            children: [
+              // Message List / State Area
+              Expanded(
+                child: _buildBodyContent(),
+              ),
 
-            // Selected Images Preview Tray
-            if (_selectedImages.isNotEmpty) _buildSelectedImagesTray(),
+              // Selected Images Preview Tray
+              if (_selectedImages.isNotEmpty) _buildSelectedImagesTray(),
 
-            // Chat Input Bar
-            _buildInputBar(),
-          ],
+              // Chat Input Bar
+              _buildInputBar(),
+            ],
+          ),
         ),
       ),
     );
@@ -526,16 +538,17 @@ class _ChatScreenState extends State<ChatScreen> {
       backgroundColor: appColors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0.5,
-      leading: buildInkWell(
+      /*leading: buildInkWell(
         onTap: () => navigation.pop(context),
         child: Container(
           alignment: Alignment.center,
           child: Icon(Icons.arrow_back, size: 24, color: appColors.neutral),
         ),
-      ),
+      ),*/
       titleSpacing: 0,
       title: Row(
         children: [
+          SizedBox(width: 5),
           Stack(
             children: [
               Container(

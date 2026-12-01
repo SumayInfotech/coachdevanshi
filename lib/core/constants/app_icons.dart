@@ -10,6 +10,7 @@ class AppIcons {
   String get checkIn => "$basePath/check-in.png";
   String get progress => "$basePath/progress.png";
   String get coach => "$basePath/coach.png";
+  String get chat => "$basePath/chat.png";
   String get profile => "$basePath/profile.png";
 
   /// Auth

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../repository/profile_repo.dart';
+import '../../../services/plan_guard_service.dart';
 import 'delete_file_blood_reports_event.dart';
 import 'delete_file_blood_reports_state.dart';
 
@@ -18,6 +19,11 @@ class DeleteFileBloodReportsBloc
     UserDeleteFileBloodReportsEvent event,
     Emitter<DeleteFileBloodReportsState> emit,
   ) async {
+    if (PlanGuard.isPlanExpired) {
+      emit(const DeleteFileBloodReportsFailed(message: PlanGuard.defaultExpiredMessage));
+      return;
+    }
+
     emit(DeleteFileBloodReportsLoading());
 
     final response = await profileRepo.deleteFileBloodReports(url: event.url);

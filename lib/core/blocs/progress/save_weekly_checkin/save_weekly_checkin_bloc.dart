@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../models/common_model.dart';
 import '../../../repository/progress_repo.dart';
+import '../../../services/plan_guard_service.dart';
 
 part 'save_weekly_checkin_event.dart';
 part 'save_weekly_checkin_state.dart';
@@ -20,6 +21,11 @@ class SaveWeeklyCheckinBloc extends Bloc<SaveWeeklyCheckinEvent, SaveWeeklyCheck
     UserSaveWeeklyCheckinEvent event,
     Emitter<SaveWeeklyCheckinState> emit,
   ) async {
+    if (PlanGuard.isPlanExpired) {
+      emit(const SaveWeeklyCheckinFailed(message: PlanGuard.defaultExpiredMessage));
+      return;
+    }
+
     emit(SaveWeeklyCheckinLoading());
 
     final response = await progressRepo.saveWeeklyCheckins(url: event.url, body: event.body);

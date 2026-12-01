@@ -11,10 +11,12 @@ import '../../../core/constants/urls.dart';
 import '../../../core/constants/utils.dart';
 import '../../../core/models/home/daily_checkin_model.dart';
 import '../../../core/services/loader_service.dart';
+import '../../../core/services/plan_guard_service.dart';
 import '../../widgets/common_app_bar.dart';
 import '../../widgets/common_button.dart';
 import '../../widgets/common_text.dart';
 import '../../widgets/common_text_field.dart';
+import '../../widgets/plan_expired_banner.dart';
 import '../bottom_bar_screen.dart';
 import 'widget/check_in_section_card.dart';
 
@@ -257,6 +259,13 @@ class _DailyWellnessLogScreenState extends State<DailyWellnessLogScreen> {
   }
 
   void _onSave() {
+    if (PlanGuard.blockIfPlanExpired(
+      context,
+      message: "Your plan has expired. Please renew your plan to submit daily check-ins.",
+    )) {
+      return;
+    }
+
     if (_validate()) {
       LoaderService.show(context);
 
@@ -516,6 +525,7 @@ class _DailyWellnessLogScreenState extends State<DailyWellnessLogScreen> {
           body: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             children: [
+              const PlanExpiredBanner(),
               _buildDateSelection(),
               const SizedBox(height: 24),
               _buildCircadianRhythm(),

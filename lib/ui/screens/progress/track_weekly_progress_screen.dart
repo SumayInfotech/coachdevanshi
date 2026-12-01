@@ -9,6 +9,7 @@ import '../../../core/constants/urls.dart';
 import '../../../core/constants/utils.dart';
 import '../../../core/models/progress/progress_photos_model.dart';
 import '../../../core/services/loader_service.dart';
+import '../../../core/services/plan_guard_service.dart';
 import '../../../core/blocs/progress/get_progress_photos/get_progress_photos_bloc.dart';
 import '../../../core/blocs/progress/upload_progress_photos/upload_progress_photos_bloc.dart';
 import '../../widgets/common_app_bar.dart';
@@ -16,6 +17,7 @@ import '../../widgets/common_button.dart';
 import '../../widgets/common_text.dart';
 import '../../widgets/common_text_field.dart';
 import '../../widgets/custom_network_image.dart';
+import '../../widgets/plan_expired_banner.dart';
 import '../profile/widget/profile_section_card.dart';
 import 'three_day_food_diary_screen.dart';
 
@@ -259,6 +261,13 @@ class _TrackWeeklyProgressScreenState extends State<TrackWeeklyProgressScreen> {
   }
 
   void _onSave() {
+    if (PlanGuard.blockIfPlanExpired(
+      context,
+      message: "Your plan has expired. Please renew your plan to upload progress photos.",
+    )) {
+      return;
+    }
+
     if (_validate()) {
       if (_frontViewImage == null && _sideViewImage == null && _backViewImage == null && _frontViewUrl != null) {
         showSnackBar(
@@ -375,6 +384,7 @@ class _TrackWeeklyProgressScreenState extends State<TrackWeeklyProgressScreen> {
           body: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24).copyWith(bottom: bottomPadding(context)),
             children: [
+              const PlanExpiredBanner(),
               _buildDateSection(),
               const SizedBox(height: 16),
               _buildPhotoUploadSection(

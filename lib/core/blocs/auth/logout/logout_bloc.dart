@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../models/common_model.dart';
 import '../../../repository/auth_repo.dart';
+import '../../../services/plan_guard_service.dart';
 
 part 'logout_event.dart';
 part 'logout_state.dart';
@@ -23,6 +24,7 @@ class LogoutBloc extends Bloc<LogoutEvent, LogoutState> {
 
     final response = await _authRepo.logout(url: event.url, body: event.body);
     if (response.status) {
+      PlanGuard.clear();
       emit(LogoutSuccess(model: response.data));
     } else {
       emit(LogoutFailed(message: response.message));

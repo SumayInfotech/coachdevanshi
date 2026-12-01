@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 class DashboardModel {
   DashboardModel({
     required this.success,
@@ -115,6 +117,15 @@ class DashboardPlan {
     required this.progressPercent,
     required this.status,
     required this.showRenewalCta,
+    this.currency,
+    this.currencySymbol,
+    this.totalAmount,
+    this.amountPaid,
+    this.balanceDue,
+    this.totalAmountLabel,
+    this.amountPaidLabel,
+    this.balanceDueLabel,
+    this.paymentStatus,
   });
 
   final String? uuid;
@@ -130,6 +141,15 @@ class DashboardPlan {
   final num? progressPercent;
   final String? status;
   final bool? showRenewalCta;
+  final String? currency;
+  final String? currencySymbol;
+  final num? totalAmount;
+  final num? amountPaid;
+  final num? balanceDue;
+  final String? totalAmountLabel;
+  final String? amountPaidLabel;
+  final String? balanceDueLabel;
+  final String? paymentStatus;
 
   factory DashboardPlan.fromJson(Map<String, dynamic> json) {
     return DashboardPlan(
@@ -146,6 +166,15 @@ class DashboardPlan {
       progressPercent: json["progress_percent"],
       status: json["status"],
       showRenewalCta: json["show_renewal_cta"],
+      currency: json["currency"],
+      currencySymbol: json["currency_symbol"],
+      totalAmount: json["total_amount"],
+      amountPaid: json["amount_paid"],
+      balanceDue: json["balance_due"],
+      totalAmountLabel: json["total_amount_label"],
+      amountPaidLabel: json["amount_paid_label"],
+      balanceDueLabel: json["balance_due_label"],
+      paymentStatus: json["payment_status"],
     );
   }
 
@@ -163,7 +192,59 @@ class DashboardPlan {
     "progress_percent": progressPercent,
     "status": status,
     "show_renewal_cta": showRenewalCta,
+    "currency": currency,
+    "currency_symbol": currencySymbol,
+    "total_amount": totalAmount,
+    "amount_paid": amountPaid,
+    "balance_due": balanceDue,
+    "total_amount_label": totalAmountLabel,
+    "amount_paid_label": amountPaidLabel,
+    "balance_due_label": balanceDueLabel,
+    "payment_status": paymentStatus,
   };
+
+  bool get isExpired {
+    final normalizedStatus = (status ?? "").trim().toLowerCase();
+    if (normalizedStatus == "expired" ||
+        normalizedStatus == "inactive" ||
+        normalizedStatus == "cancelled" ||
+        normalizedStatus == "canceled" ||
+        normalizedStatus == "ended") {
+      return true;
+    }
+
+    if (normalizedStatus == "upcoming") {
+      return false;
+    }
+
+    if (endDate != null && endDate!.trim().isNotEmpty) {
+      final raw = endDate!.trim();
+      DateTime? parsed = DateTime.tryParse(raw);
+      if (parsed == null) {
+        try {
+          parsed = DateFormat('yyyy-MM-dd').parse(raw);
+        } catch (_) {
+          try {
+            parsed = DateFormat('dd-MM-yyyy').parse(raw);
+          } catch (_) {}
+        }
+      }
+      if (parsed != null) {
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final end = DateTime(parsed.year, parsed.month, parsed.day);
+        if (end.isBefore(today)) {
+          return true;
+        }
+      }
+    }
+
+    if (daysLeft != null && daysLeft! <= 0 && normalizedStatus != "active") {
+      return true;
+    }
+
+    return false;
+  }
 }
 
 class PlanPathway {
@@ -475,6 +556,10 @@ class Weight {
     required this.isRecordedToday,
     required this.change,
     required this.trend,
+    this.signal,
+    this.dailyChange,
+    this.previousDailyWeight,
+    this.previousDailyDate,
   });
 
   final num? current;
@@ -482,18 +567,32 @@ class Weight {
   final String? recordedOn;
   final String? source;
   final bool? isRecordedToday;
-  final dynamic change;
-  final dynamic trend;
+  final num? change;
+  final String? trend;
+  final String? signal;
+  final num? dailyChange;
+  final num? previousDailyWeight;
+  final String? previousDailyDate;
 
-  factory Weight.fromJson(Map<String, dynamic> json){
+  static num? _parseNum(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value;
+    return num.tryParse(value.toString());
+  }
+
+  factory Weight.fromJson(Map<String, dynamic> json) {
     return Weight(
-      current: json["current"],
-      unit: json["unit"],
-      recordedOn: json["recorded_on"],
-      source: json["source"],
+      current: _parseNum(json["current"]),
+      unit: json["unit"]?.toString(),
+      recordedOn: json["recorded_on"]?.toString(),
+      source: json["source"]?.toString(),
       isRecordedToday: json["is_recorded_today"],
-      change: json["change"],
-      trend: json["trend"],
+      change: _parseNum(json["change"]),
+      trend: json["trend"]?.toString(),
+      signal: json["signal"]?.toString(),
+      dailyChange: _parseNum(json["daily_change"]),
+      previousDailyWeight: _parseNum(json["previous_daily_weight"]),
+      previousDailyDate: json["previous_daily_date"]?.toString(),
     );
   }
 
@@ -505,5 +604,9 @@ class Weight {
     "is_recorded_today": isRecordedToday,
     "change": change,
     "trend": trend,
+    "signal": signal,
+    "daily_change": dailyChange,
+    "previous_daily_weight": previousDailyWeight,
+    "previous_daily_date": previousDailyDate,
   };
 }
