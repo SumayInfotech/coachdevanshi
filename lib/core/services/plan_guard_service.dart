@@ -1,3 +1,4 @@
+import 'package:coach_devanshi_doshi/main.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/utils.dart';
@@ -22,7 +23,7 @@ class PlanGuard {
 
   static DashboardPlan? get currentPlan => dashboardNotifier.value?.data?.plan;
 
-  static bool get isPlanExpired => currentPlan?.isExpired ?? false;
+  static bool get isPlanExpired => currentPlan?.isExpired ?? true;
 
   static bool blockIfPlanExpired(
     BuildContext context, {

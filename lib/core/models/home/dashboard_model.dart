@@ -205,7 +205,8 @@ class DashboardPlan {
 
   bool get isExpired {
     final normalizedStatus = (status ?? "").trim().toLowerCase();
-    if (normalizedStatus == "expired" ||
+    if (normalizedStatus.isEmpty ||
+        normalizedStatus == "expired" ||
         normalizedStatus == "inactive" ||
         normalizedStatus == "cancelled" ||
         normalizedStatus == "canceled" ||

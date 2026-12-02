@@ -687,3 +687,34 @@ void showImageDialog(String imagePath, BuildContext context) {
     },
   );
 }
+
+/// ---------------------------------------------------
+/// Common Keyboard Dismiss Helper & Wrapper
+/// ---------------------------------------------------
+void hideKeyboard([BuildContext? context]) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  if (context != null) {
+    FocusScope.of(context).unfocus();
+  }
+}
+
+class KeyboardDismissOnTap extends StatelessWidget {
+  final Widget child;
+  final bool enabled;
+
+  const KeyboardDismissOnTap({
+    super.key,
+    required this.child,
+    this.enabled = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled) return child;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => hideKeyboard(context),
+      child: child,
+    );
+  }
+}

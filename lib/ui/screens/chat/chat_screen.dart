@@ -136,6 +136,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _showImagePickerSheet() {
+    hideKeyboard(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: appColors.white,
@@ -412,6 +413,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _onBack(BuildContext context) {
+    hideKeyboard(context);
     bottomPageController.jumpToPage(BottomBarScreenIndex.home);
   }
 
@@ -511,22 +513,24 @@ class _ChatScreenState extends State<ChatScreen> {
           if (didPop) return;
           _onBack(context);
         },
-        child: Scaffold(
-          backgroundColor: const Color(0xFFF9F6F0),
-          appBar: _buildChatAppBar(),
-          body: Column(
-            children: [
-              // Message List / State Area
-              Expanded(
-                child: _buildBodyContent(),
-              ),
+        child: KeyboardDismissOnTap(
+          child: Scaffold(
+            backgroundColor: const Color(0xFFF9F6F0),
+            appBar: _buildChatAppBar(),
+            body: Column(
+              children: [
+                // Message List / State Area
+                Expanded(
+                  child: _buildBodyContent(),
+                ),
 
-              // Selected Images Preview Tray
-              if (_selectedImages.isNotEmpty) _buildSelectedImagesTray(),
+                // Selected Images Preview Tray
+                if (_selectedImages.isNotEmpty) _buildSelectedImagesTray(),
 
-              // Chat Input Bar
-              _buildInputBar(),
-            ],
+                // Chat Input Bar
+                _buildInputBar(),
+              ],
+            ),
           ),
         ),
       ),
@@ -663,6 +667,7 @@ class _ChatScreenState extends State<ChatScreen> {
       child: ListView.builder(
         controller: _scrollController,
         reverse: true,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         itemCount: _messages.length + (_isLoadingMore ? 1 : 0),
         itemBuilder: (context, index) {
@@ -1166,6 +1171,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _buildEmptyState() {
     return Center(
       child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

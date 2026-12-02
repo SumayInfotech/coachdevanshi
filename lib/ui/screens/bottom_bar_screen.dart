@@ -9,6 +9,7 @@ import '../../core/blocs/auth/profile/profile_bloc.dart';
 import '../../core/blocs/home/dashboard/dashboard_bloc.dart';
 import '../../core/blocs/home/health_sync/health_sync_bloc.dart';
 import '../../core/constants/urls.dart';
+import '../../core/constants/utils.dart';
 import '../../core/models/auth/user_model.dart';
 import '../../core/services/device_info_service.dart';
 import '../../core/services/health_service.dart';
@@ -188,6 +189,7 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
             ClientOnboardingScreen(),
           ],
           onPageChanged: (value) {
+            hideKeyboard(context);
             selectedBottomIndex.value = value;
             if (value == BottomBarScreenIndex.profile || value == BottomBarScreenIndex.home) {
               BlocProvider.of<DashboardBloc>(context).add(
@@ -229,6 +231,7 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
                     return HomeMenu(
                       label: e.label,
                       onTap: () {
+                        hideKeyboard(context);
                         bottomPageController.jumpToPage(index);
                       },
                       icon: e.icon,

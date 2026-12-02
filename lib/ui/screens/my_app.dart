@@ -47,7 +47,9 @@ class _MyAppState extends State<MyApp> {
         builder: (context, child) {
           return MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: .linear(1.0)),
-            child: child!,
+            child: KeyboardDismissOnTap(
+              child: child!,
+            ),
           );
         },
       ),

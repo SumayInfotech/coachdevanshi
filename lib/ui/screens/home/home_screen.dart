@@ -77,9 +77,8 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
       if (userData.value?.isProfileCompleted == false) return;
-      if (bottomPageController.hasClients &&
-          bottomPageController.page != null &&
-          bottomPageController.page!.round() != BottomBarScreenIndex.home) {
+      if (bottomPageController.hasClients && bottomPageController.page != null
+          && bottomPageController.page!.round() != BottomBarScreenIndex.home) {
         return;
       }
 
@@ -294,8 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }*/
 
   Future<void> _handleHealthSync() async {
-    if (PlanGuard.blockIfPlanExpired(
-      context,
+    if (PlanGuard.blockIfPlanExpired(context,
       message: "Your plan has expired. Please renew your plan to sync health data.",
     )) {
       return;
