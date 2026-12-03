@@ -98,11 +98,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted) return;
 
     final eventUuid = event['uuid']?.toString();
-    if (eventUuid != null &&
-        eventUuid.isNotEmpty &&
+    if (eventUuid != null && eventUuid.isNotEmpty &&
         _messages.any(
-          (m) => !m.isSending && !_unreconciledSentMessages.contains(m) && m.uuid == eventUuid,
-        )) {
+        (m) => !m.isSending && !_unreconciledSentMessages.contains(m) && m.uuid == eventUuid,
+      )) {
       return;
     }
 
@@ -111,11 +110,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   String? get _newestConfirmedUuid {
     for (final m in _messages) {
-      if (!m.isSending &&
-          !m.hasError &&
-          !_unreconciledSentMessages.contains(m) &&
-          m.uuid != null &&
-          m.uuid!.isNotEmpty) {
+      if (!m.isSending && !m.hasError && !_unreconciledSentMessages.contains(m)
+          && m.uuid != null && m.uuid!.isNotEmpty) {
         return m.uuid;
       }
     }
