@@ -1003,6 +1003,10 @@ class _HealthSafetyIntakeScreenState extends State<HealthSafetyIntakeScreen> {
     final dynamicHormonal = hormonalField?.options ?? [];
     final hasDynamicHormonal = dynamicHormonal.isNotEmpty;
 
+    if(widget.hormonalLifeStage.isEmpty) {
+      return SizedBox();
+    }
+
     return ProfileSectionCard(
       title: "Hormonal & Life Stage",
       icon: appIcons.lotas, // or pregnant_woman depending on user

@@ -398,6 +398,9 @@ class _ClientOnboardingScreenState extends State<ClientOnboardingScreen> {
             if (!widget.isLogin) {
               callDashboardAPI();
               callChapterTwoAPI();
+              if(chapterNumber == 1){
+                callOnboardingMastersAPI();
+              }
             }
           }
         },
