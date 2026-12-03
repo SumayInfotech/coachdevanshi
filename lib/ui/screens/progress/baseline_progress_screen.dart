@@ -92,11 +92,10 @@ class _BaselineProgressScreenState extends State<BaselineProgressScreen> {
       return;
     }
 
-    if (data.recordDate != null && data.recordDate!.isNotEmpty) {
-      try {
-        _selectedDate = DateFormat('yyyy-MM-dd').parse(data.recordDate!);
-        _dateController.text = DateFormat('MMMM dd, yyyy').format(_selectedDate);
-      } catch (_) {}
+    final parsedRecordDate = parseApiDateTime(data.recordDate);
+    if (parsedRecordDate != null) {
+      _selectedDate = parsedRecordDate;
+      _dateController.text = DateFormat('MMMM dd, yyyy').format(_selectedDate);
     }
 
     if (data.weight != null) {
@@ -129,10 +128,11 @@ class _BaselineProgressScreenState extends State<BaselineProgressScreen> {
     _selfConfidenceController.text = data.selfConfidence ?? "";
 
     if (data.lastPeriodStart != null && data.lastPeriodStart!.isNotEmpty) {
-      try {
-        _selectedPeriodDate = DateFormat('yyyy-MM-dd').parse(data.lastPeriodStart!);
+      final parsedPeriodDate = parseApiDateTime(data.lastPeriodStart);
+      if (parsedPeriodDate != null) {
+        _selectedPeriodDate = parsedPeriodDate;
         _periodStartController.text = DateFormat('MM/dd/yyyy').format(_selectedPeriodDate!);
-      } catch (_) {
+      } else {
         _periodStartController.text = data.lastPeriodStart!;
       }
     } else {

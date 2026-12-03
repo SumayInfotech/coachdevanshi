@@ -98,11 +98,9 @@ class _ThreeDayFoodDiaryScreenState extends State<ThreeDayFoodDiaryScreen> {
   }
 
   void _populateForSelectedDate() {
-    final String dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate);
-
     // Find first day that has an entry with matching record_date
     final matchingDay = _daysList.cast<FoodDiaryDayItem?>().firstWhere(
-      (d) => d?.entry != null && d?.entry?.recordDate == dateStr,
+      (d) => d?.entry != null && isSameCalendarDateString(d?.entry?.recordDate, _selectedDate),
       orElse: () => null,
     );
 
@@ -117,7 +115,7 @@ class _ThreeDayFoodDiaryScreenState extends State<ThreeDayFoodDiaryScreen> {
         (d) => d?.dayNumber == (_selectedDayIndex + 1),
         orElse: () => null,
       );
-      if (currentDay != null && currentDay.entry != null && currentDay.entry?.recordDate == dateStr) {
+      if (currentDay != null && currentDay.entry != null && isSameCalendarDateString(currentDay.entry?.recordDate, _selectedDate)) {
         _populateEntry(currentDay.entry!);
       } else {
         _clearForm();
@@ -142,11 +140,10 @@ class _ThreeDayFoodDiaryScreenState extends State<ThreeDayFoodDiaryScreen> {
   }
 
   void _populateEntry(FoodDiaryEntry entry) {
-    if (entry.recordDate != null && entry.recordDate!.isNotEmpty) {
-      try {
-        _selectedDate = DateFormat('yyyy-MM-dd').parse(entry.recordDate!);
-        _dateController.text = DateFormat('MMMM dd, yyyy').format(_selectedDate);
-      } catch (_) {}
+    final parsedDate = parseApiDateTime(entry.recordDate);
+    if (parsedDate != null) {
+      _selectedDate = parsedDate;
+      _dateController.text = DateFormat('MMMM dd, yyyy').format(_selectedDate);
     }
 
     _m1TimeController.text = entry.meals?.breakfast?.time ?? "";

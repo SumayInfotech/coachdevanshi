@@ -114,7 +114,7 @@ class Answers {
       nickname: json["nickname"],
       phoneCode: json["phone_code"],
       mobile: json["mobile"],
-      dob: DateTime.tryParse(json["dob"] ?? ""),
+      dob: DateTime.tryParse(json["dob"] ?? "")?.toLocal(),
       gender: json["gender"],
       genderOther: json["gender_other"],
       city: json["city"],

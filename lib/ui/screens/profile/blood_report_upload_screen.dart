@@ -92,9 +92,8 @@ class _BloodReportUploadScreenState extends State<BloodReportUploadScreen> {
   }
 
   void _populateForSelectedDate() {
-    final String dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate);
     final BloodReportItem? report = _reportsList.cast<BloodReportItem?>().firstWhere(
-      (r) => r?.reportDate == dateStr,
+      (r) => isSameCalendarDateString(r?.reportDate, _selectedDate),
       orElse: () => null,
     );
 
@@ -107,11 +106,10 @@ class _BloodReportUploadScreenState extends State<BloodReportUploadScreen> {
   }
 
   void _populateReport(BloodReportItem report) {
-    if (report.reportDate != null && report.reportDate!.isNotEmpty) {
-      try {
-        _selectedDate = DateFormat('yyyy-MM-dd').parse(report.reportDate!);
-        _dateController.text = DateFormat('MMMM dd, yyyy').format(_selectedDate);
-      } catch (_) {}
+    final parsedDate = parseApiDateTime(report.reportDate);
+    if (parsedDate != null) {
+      _selectedDate = parsedDate;
+      _dateController.text = DateFormat('MMMM dd, yyyy').format(_selectedDate);
     }
 
     _notesController.text = report.notes ?? "";

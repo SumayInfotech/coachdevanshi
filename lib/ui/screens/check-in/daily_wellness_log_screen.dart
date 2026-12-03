@@ -99,11 +99,10 @@ class _DailyWellnessLogScreenState extends State<DailyWellnessLogScreen> {
       return;
     }
 
-    if (data.recordDate != null && data.recordDate!.isNotEmpty) {
-      try {
-        _selectedDate = DateFormat('yyyy-MM-dd').parse(data.recordDate!);
-        _dateController.text = DateFormat('MMMM dd, yyyy').format(_selectedDate);
-      } catch (_) {}
+    final parsedRecordDate = parseApiDateTime(data.recordDate);
+    if (parsedRecordDate != null) {
+      _selectedDate = parsedRecordDate;
+      _dateController.text = DateFormat('MMMM dd, yyyy').format(_selectedDate);
     }
 
     _selectedDay = _selectedDate.weekday;

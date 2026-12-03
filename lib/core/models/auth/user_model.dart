@@ -153,7 +153,7 @@ class UserData {
       whatsappNotification: json["whatsapp_notification"],
       language: json["language"],
       nickname: json["nickname"],
-      dob: DateTime.tryParse(json["dob"] ?? ""),
+      dob: DateTime.tryParse(json["dob"] ?? "")?.toLocal(),
       gender: json["gender"],
       countryName: json["country_name"],
       timezone: json["timezone"],

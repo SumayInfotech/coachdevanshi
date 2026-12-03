@@ -70,9 +70,8 @@ class _TrackWeeklyProgressScreenState extends State<TrackWeeklyProgressScreen> {
   }
 
   void _populateForSelectedDate() {
-    final String dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate);
     final ProgressPhotoItem? item = _photosList.cast<ProgressPhotoItem?>().firstWhere(
-      (p) => p?.recordDate == dateStr,
+      (p) => isSameCalendarDateString(p?.recordDate, _selectedDate),
       orElse: () => null,
     );
 

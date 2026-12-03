@@ -220,7 +220,7 @@ class DashboardPlan {
 
     if (endDate != null && endDate!.trim().isNotEmpty) {
       final raw = endDate!.trim();
-      DateTime? parsed = DateTime.tryParse(raw);
+      DateTime? parsed = DateTime.tryParse(raw)?.toLocal();
       if (parsed == null) {
         try {
           parsed = DateFormat('yyyy-MM-dd').parse(raw);

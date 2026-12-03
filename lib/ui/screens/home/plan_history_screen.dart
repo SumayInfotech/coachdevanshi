@@ -84,20 +84,9 @@ class _PlanHistoryScreenState extends State<PlanHistoryScreen> {
 
   String _formatDate(String? raw) {
     if (raw == null || raw.trim().isEmpty) return "--";
-    final formats = [
-      DateFormat('yyyy-MM-dd'),
-      DateFormat('dd-MM-yyyy'),
-      DateFormat('yyyy-MM-ddTHH:mm:ss'),
-    ];
-    for (final f in formats) {
-      try {
-        final parsed = f.parse(raw.trim());
-        return DateFormat('dd MMM yyyy').format(parsed);
-      } catch (_) {}
-    }
-    final iso = DateTime.tryParse(raw.trim());
-    if (iso != null) {
-      return DateFormat('dd MMM yyyy').format(iso);
+    final parsed = parseApiDateTime(raw);
+    if (parsed != null) {
+      return DateFormat('dd MMM yyyy').format(parsed);
     }
     return raw;
   }
@@ -611,6 +600,7 @@ class _PlanHistoryScreenState extends State<PlanHistoryScreen> {
                 ),
                 const SizedBox(height: 12),
                 Row(
+                  spacing: 5,
                   children: [
                     Expanded(
                       child: _buildPaymentColumn(

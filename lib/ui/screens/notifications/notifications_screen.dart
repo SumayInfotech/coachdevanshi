@@ -243,32 +243,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   String _formatCreatedAt(String? rawDate) {
     if (rawDate == null || rawDate.trim().isEmpty) return "";
-    try {
-      final inputDate = rawDate.trim();
-      DateTime? parsed;
-      final formats = [
-        DateFormat('dd-MM-yyyy HH:mm:ss'),
-        DateFormat('dd-MM-yyyy hh:mm:ss a'),
-        DateFormat('dd-MM-yyyy HH:mm'),
-        DateFormat('dd-MM-yyyy hh:mm a'),
-        DateFormat('yyyy-MM-dd HH:mm:ss'),
-        DateFormat('yyyy-MM-ddTHH:mm:ss'),
-        DateFormat('yyyy-MM-dd'),
-      ];
-
-      for (final format in formats) {
-        try {
-          parsed = format.parse(inputDate);
-          break;
-        } catch (_) {}
-      }
-
-      parsed ??= DateTime.tryParse(inputDate);
-
-      if (parsed != null) {
-        return DateFormat('dd-MM-yyyy hh:mm a').format(parsed);
-      }
-    } catch (_) {}
+    final parsed = parseApiDateTime(rawDate);
+    if (parsed != null) {
+      return DateFormat('dd-MM-yyyy hh:mm a').format(parsed);
+    }
     return rawDate;
   }
 

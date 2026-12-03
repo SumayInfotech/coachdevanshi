@@ -63,12 +63,65 @@ extension StringCasingExtension on String {
 /// ---------------------------------------------------
 /// Data Types Function
 /// ---------------------------------------------------
-String formatDateString({required String? date, required String outputFormat, String inputFormat = "dd-MM-yyyy",}) {
-  if (date == null || date.isEmpty) return "";
+DateTime? parseApiDateTime(String? raw) {
+  if (raw == null) return null;
+  final text = raw.trim();
+  if (text.isEmpty) return null;
+
+  // 1. ISO-8601 timestamps (e.g. "2026-12-03T17:52:16+05:30", "2026-12-03T12:22:16Z", "2026-12-03")
+  final iso = DateTime.tryParse(text);
+  if (iso != null) {
+    return iso.toLocal();
+  }
+
+  // 2. Fallback custom date/time formats
+  final formats = [
+    DateFormat('dd-MM-yyyy HH:mm:ss'),
+    DateFormat('dd-MM-yyyy hh:mm:ss a'),
+    DateFormat('dd-MM-yyyy HH:mm'),
+    DateFormat('dd-MM-yyyy hh:mm a'),
+    DateFormat('yyyy-MM-dd HH:mm:ss'),
+    DateFormat('yyyy-MM-dd HH:mm'),
+    DateFormat('dd-MM-yyyy'),
+    DateFormat('yyyy-MM-dd'),
+  ];
+
+  for (final format in formats) {
+    try {
+      return format.parse(text);
+    } catch (_) {}
+  }
+
+  return null;
+}
+
+bool isSameCalendarDateString(String? rawDate, DateTime targetDate) {
+  final parsed = parseApiDateTime(rawDate);
+  if (parsed == null) return false;
+  return parsed.year == targetDate.year &&
+      parsed.month == targetDate.month &&
+      parsed.day == targetDate.day;
+}
+
+String formatDateString({
+  required String? date,
+  required String outputFormat,
+  String inputFormat = "dd-MM-yyyy",
+}) {
+  if (date == null || date.trim().isEmpty) return "";
+  final trimmed = date.trim();
+  final iso = DateTime.tryParse(trimmed);
+  if (iso != null) {
+    return DateFormat(outputFormat).format(iso.toLocal());
+  }
   try {
-    final parsedDate = DateFormat(inputFormat).parse(date);
+    final parsedDate = DateFormat(inputFormat).parse(trimmed);
     return DateFormat(outputFormat).format(parsedDate);
-  } catch (e) {
+  } catch (_) {
+    final parsed = parseApiDateTime(trimmed);
+    if (parsed != null) {
+      return DateFormat(outputFormat).format(parsed);
+    }
     return "";
   }
 }

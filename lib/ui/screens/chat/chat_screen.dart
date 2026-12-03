@@ -386,7 +386,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       isMe: true,
       isSending: true,
       localAttachments: filesToSend.isNotEmpty ? filesToSend : null,
-      createdAt: DateFormat('dd-MM-yyyy HH:mm:ss').format(DateTime.now()),
+      createdAt: DateTime.now().toIso8601String(),
     );
 
     setState(() {
@@ -469,24 +469,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  DateTime? _parseDateTime(String? raw) {
-    if (raw == null || raw.trim().isEmpty) return null;
-    final text = raw.trim();
-    final formats = [
-      DateFormat('dd-MM-yyyy HH:mm:ss'),
-      DateFormat('dd-MM-yyyy hh:mm:ss a'),
-      DateFormat('yyyy-MM-dd HH:mm:ss'),
-      DateFormat('yyyy-MM-ddTHH:mm:ss'),
-      DateFormat('yyyy-MM-dd'),
-    ];
-
-    for (var f in formats) {
-      try {
-        return f.parse(text);
-      } catch (_) {}
-    }
-    return DateTime.tryParse(text);
-  }
+  DateTime? _parseDateTime(String? raw) => parseApiDateTime(raw);
 
   String _formatMessageTime(String? raw) {
     final parsed = _parseDateTime(raw);
