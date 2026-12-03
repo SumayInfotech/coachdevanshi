@@ -17,23 +17,31 @@ final class ChatLoading extends ChatState {
 final class ChatMessagesSuccess extends ChatState {
   final ChatMessagesModel model;
   final bool isLoadMore;
+  final bool isSilent;
+  final bool isIncremental;
 
   const ChatMessagesSuccess({
     required this.model,
     this.isLoadMore = false,
+    this.isSilent = false,
+    this.isIncremental = false,
   });
 
   @override
-  List<Object?> get props => [model, isLoadMore];
+  List<Object?> get props => [model, isLoadMore, isSilent, isIncremental];
 }
 
 final class ChatMessagesFailed extends ChatState {
   final String message;
+  final bool isSilent;
 
-  const ChatMessagesFailed({required this.message});
+  const ChatMessagesFailed({
+    required this.message,
+    this.isSilent = false,
+  });
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, isSilent];
 }
 
 final class ChatMessageSending extends ChatState {
@@ -48,14 +56,16 @@ final class ChatMessageSending extends ChatState {
 final class ChatMessageSentSuccess extends ChatState {
   final CommonModel model;
   final ChatMessageItem? localMessage;
+  final ChatMessageItem? sentMessage;
 
   const ChatMessageSentSuccess({
     required this.model,
     this.localMessage,
+    this.sentMessage,
   });
 
   @override
-  List<Object?> get props => [model, localMessage];
+  List<Object?> get props => [model, localMessage, sentMessage];
 }
 
 final class ChatMessageSentFailed extends ChatState {

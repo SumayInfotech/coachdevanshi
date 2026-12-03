@@ -17,6 +17,7 @@ import '../../core/services/loader_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/plan_guard_service.dart';
 import '../../core/services/preference_service.dart';
+import '../../core/services/pusher_service.dart';
 import '../../main.dart';
 import '../widgets/common_text.dart';
 import 'check-in/daily_wellness_log_screen.dart';
@@ -24,7 +25,7 @@ import 'home/home_screen.dart';
 import 'profile/client_onboarding_screen.dart';
 import 'progress/baseline_progress_screen.dart';
 
-class BottomBarScreenIndex{
+class BottomBarScreenIndex {
   static const int home = 0;
   static const int checkIn = 1;
   static const int progress = 2;
@@ -49,8 +50,8 @@ void callUserAPI({required BuildContext context, bool showLoader = true}) {
   BlocProvider.of<ProfileBloc>(context).add(UserProfileEvent(url: Urls.profile));
 }
 
-class _BottomBarScreenState extends State<BottomBarScreen> {
-
+class _BottomBarScreenState extends State<BottomBarScreen>
+    with WidgetsBindingObserver {
   ValueNotifier<int> selectedBottomIndex = ValueNotifier(0);
   bool _isHealthSyncing = false;
 
@@ -63,14 +64,27 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
     BottomBarItemData(label: "Profile", icon: appIcons.profile),
   ];
 
-
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     askNotification();
+    final existingUuid = userData.value?.uuid;
+    if (existingUuid != null && existingUuid.isNotEmpty) {
+      PusherService.instance.start(existingUuid);
+      PusherService.instance.refreshUnreadCount();
+    }
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       callUserAPI(context: context);
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        !PusherService.instance.isChatScreenOpen) {
+      PusherService.instance.refreshUnreadCount();
+    }
   }
 
   void askNotification() async {
@@ -117,13 +131,12 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
     }
   }
 
-
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     selectedBottomIndex.dispose();
     super.dispose();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -131,28 +144,47 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
       listeners: [
         BlocListener<ProfileBloc, ProfileState>(
           listener: (context, state) {
-            if(state is ProfileSuccess) {
+            if (state is ProfileSuccess) {
               LoaderService.hide();
-              userData.value = state.model.data?.user;
-              appPrint("isProfileCompleted :: ${state.model.data?.user?.isProfileCompleted}");
-              if(!(state.model.data?.user?.isProfileCompleted ?? false)) {
-                navigation.pushAndRemoveUntilSlideAnimation(context,
-                  ClientOnboardingScreen(isLogin: true)
+              final user = state.model.data?.user;
+              userData.value = user;
+              final userUuid = user?.uuid;
+              if (userUuid != null && userUuid.isNotEmpty) {
+                PusherService.instance.start(userUuid);
+                if (!PusherService.instance.isChatScreenOpen) {
+                  PusherService.instance.refreshUnreadCount();
+                }
+              }
+              appPrint("isProfileCompleted :: ${user?.isProfileCompleted}");
+              if (!(user?.isProfileCompleted ?? false)) {
+                navigation.pushAndRemoveUntilSlideAnimation(
+                  context,
+                  ClientOnboardingScreen(isLogin: true),
                 );
                 return;
               }
 
               // Check if health_source != null from get-profile API
-              final dynamic rawHealthSource = state.model.data?.user?.healthSource ??
-                  state.model.data?.user?.healthSource;
+              final dynamic rawHealthSource = user?.healthSource;
               if (rawHealthSource != null) {
                 final sourceStr = rawHealthSource.toString().trim();
                 if (sourceStr.isNotEmpty && sourceStr.toLowerCase() != "null") {
                   _autoSyncHealthData();
                 }
               }
-            } else if(state is ProfileFailed) {
+            } else if (state is ProfileFailed) {
               LoaderService.hide();
+            }
+          },
+        ),
+        BlocListener<DashboardBloc, DashboardState>(
+          listener: (context, state) {
+            if (state is DashboardSuccess &&
+                !PusherService.instance.isChatScreenOpen) {
+              final unread = state.model.data?.unreadChatMessages;
+              if (unread != null) {
+                PusherService.instance.unreadCount.value = unread;
+              }
             }
           },
         ),
@@ -191,7 +223,8 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
           onPageChanged: (value) {
             hideKeyboard(context);
             selectedBottomIndex.value = value;
-            if (value == BottomBarScreenIndex.profile || value == BottomBarScreenIndex.home) {
+            if (value == BottomBarScreenIndex.profile ||
+                value == BottomBarScreenIndex.home) {
               BlocProvider.of<DashboardBloc>(context).add(
                 const UserDashboardEvent(url: Urls.dashboard),
               );
@@ -221,26 +254,36 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
           child: ValueListenableBuilder(
             valueListenable: selectedBottomIndex,
             builder: (context, selectedIndex, _) {
-              return AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: currentMenu.map((e) {
-                    int index = currentMenu.indexOf(e);
-                    return HomeMenu(
-                      label: e.label,
-                      onTap: () {
-                        hideKeyboard(context);
-                        bottomPageController.jumpToPage(index);
-                      },
-                      icon: e.icon,
-                      isSelected: selectedIndex == index,
-                    );
-                  }).toList(),
-                ),
+              return ValueListenableBuilder<int>(
+                valueListenable: PusherService.instance.unreadCount,
+                builder: (context, unreadChatCount, _) {
+                  return AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: currentMenu.map((e) {
+                        int index = currentMenu.indexOf(e);
+                        final int badgeCount =
+                            index == BottomBarScreenIndex.coach
+                                ? unreadChatCount
+                                : 0;
+                        return HomeMenu(
+                          label: e.label,
+                          onTap: () {
+                            hideKeyboard(context);
+                            bottomPageController.jumpToPage(index);
+                          },
+                          icon: e.icon,
+                          isSelected: selectedIndex == index,
+                          badgeCount: badgeCount,
+                        );
+                      }).toList(),
+                    ),
+                  );
+                },
               );
-            }
+            },
           ),
         ),
       ),
@@ -252,6 +295,7 @@ class HomeMenu extends StatelessWidget {
   final String icon;
   final String label;
   final bool isSelected;
+  final int badgeCount;
   final GestureTapCallback onTap;
 
   const HomeMenu({
@@ -260,6 +304,7 @@ class HomeMenu extends StatelessWidget {
     required this.label,
     required this.onTap,
     required this.isSelected,
+    this.badgeCount = 0,
   });
 
   @override
@@ -269,14 +314,48 @@ class HomeMenu extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset(icon,
-            height: 24, width: 24,
-            color: isSelected ? appColors.primary : appColors.unSelected
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Image.asset(
+                icon,
+                height: 24,
+                width: 24,
+                color: isSelected ? appColors.primary : appColors.unSelected,
+              ),
+              if (badgeCount > 0)
+                Positioned(
+                  right: -6,
+                  top: -4,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                    decoration: BoxDecoration(
+                      color: appColors.primary,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: appColors.white, width: 1.5),
+                    ),
+                    child: Center(
+                      child: Text(
+                        badgeCount > 99 ? '99+' : '$badgeCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-          CommonText(label,
+          CommonText(
+            label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 12, color: isSelected ? appColors.primary : appColors.unSelected
+              fontSize: 12,
+              color: isSelected ? appColors.primary : appColors.unSelected,
             ),
           ),
         ],

@@ -53,6 +53,8 @@ class Urls {
 
   static const sendTextMessage = "$baseUrl/chat/messages";
   static const getMessage = "$baseUrl/chat/messages";
+  static const chatUnreadCount = "$baseUrl/chat/unread-count";
+  static const broadcastingAuth = "$baseUrl/broadcasting/auth";
 
 
   static const plans = "$baseUrl/plans";

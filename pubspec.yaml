@@ -72,6 +72,7 @@ dependencies:
   shimmer: ^4.0.0
   pinput: ^6.0.2
   country_code_picker: ^3.4.1
+  pusher_channels_flutter: ^2.6.0
 
 dev_dependencies:
   flutter_test:

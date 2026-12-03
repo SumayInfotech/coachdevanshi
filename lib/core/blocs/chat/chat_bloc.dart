@@ -22,7 +22,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     UserGetMessagesEvent event,
     Emitter<ChatState> emit,
   ) async {
-    if (!event.isLoadMore) {
+    if (!event.isLoadMore && !event.isSilent) {
       emit(ChatLoading());
     }
 
@@ -35,9 +35,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       emit(ChatMessagesSuccess(
         model: response.data,
         isLoadMore: event.isLoadMore,
+        isSilent: event.isSilent,
+        isIncremental: event.isIncremental,
       ));
     } else {
-      emit(ChatMessagesFailed(message: response.message));
+      emit(ChatMessagesFailed(
+        message: response.message,
+        isSilent: event.isSilent,
+      ));
     }
   }
 
@@ -54,10 +59,19 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     );
 
     if (response.status) {
-      emit(ChatMessageSentSuccess(
-        model: response.data,
-        localMessage: event.localMessage,
-      ));
+      final data = response.data;
+      if (data is ChatSendResponse) {
+        emit(ChatMessageSentSuccess(
+          model: data.model,
+          localMessage: event.localMessage,
+          sentMessage: data.sentMessage,
+        ));
+      } else {
+        emit(ChatMessageSentSuccess(
+          model: data as CommonModel,
+          localMessage: event.localMessage,
+        ));
+      }
     } else {
       emit(ChatMessageSentFailed(
         message: response.message,

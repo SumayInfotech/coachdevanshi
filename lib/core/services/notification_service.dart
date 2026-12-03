@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../main.dart';
 import 'preference_service.dart';
+import 'pusher_service.dart';
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
@@ -108,11 +109,26 @@ class NotificationService {
     }
   }
 
+  static Future<void> setChatScreenOpen(bool isOpen) async {
+    if (Platform.isIOS) {
+      await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+        alert: !isOpen,
+        badge: true,
+        sound: !isOpen,
+      );
+    }
+  }
+
   /// Setup FCM message listeners
   static Future<void> _initFirebaseMessagingListeners() async {
     /// Foreground
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       appPrint("Foreground: ${message.notification?.title}");
+      final type = message.data['type']?.toString();
+      if (PusherService.instance.isChatScreenOpen && type == 'chat_message') {
+        appPrint("Suppressed foreground chat_message banner while chat screen is open");
+        return;
+      }
       if (Platform.isAndroid) {
         display(message);
       }

@@ -22,6 +22,7 @@ import '../../../core/services/health_service.dart';
 import '../../../core/services/loader_service.dart';
 import '../../../core/services/plan_guard_service.dart';
 import '../../../core/services/preference_service.dart';
+import '../../../core/services/pusher_service.dart';
 import '../../widgets/common_button.dart';
 import '../../widgets/common_text.dart';
 import '../bottom_bar_screen.dart';
@@ -419,6 +420,10 @@ class _ClientOnboardingScreenState extends State<ClientOnboardingScreen> {
               navigation.pushAndRemoveUntilSlideAnimation(context, const WelcomeScreen());
             } else if (state is LogoutFailed) {
               LoaderService.hide();
+              final uuid = userData.value?.uuid;
+              if (uuid != null && uuid.isNotEmpty) {
+                PusherService.instance.start(uuid);
+              }
               showSnackBar(context: context, isError: true, message: state.message);
             }
           },
@@ -801,8 +806,10 @@ class _ClientOnboardingScreenState extends State<ClientOnboardingScreen> {
                               title: "Log Out",
                               subtitle:
                                   "Are you sure you want to log out? You will need to sign back in to continue your progress.",
-                              onPressed: () {
+                              onPressed: () async {
                                 LoaderService.show(context);
+                                await PusherService.instance.stop();
+                                if (!context.mounted) return;
                                 BlocProvider.of<LogoutBloc>(context).add(
                                   UserLogoutEvent(
                                     url: Urls.logout,

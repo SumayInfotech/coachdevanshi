@@ -8,15 +8,25 @@ class UserGetMessagesEvent extends ChatEvent {
   final String url;
   final Map<String, dynamic>? queryParameters;
   final bool isLoadMore;
+  final bool isSilent;
+  final bool isIncremental;
 
   const UserGetMessagesEvent({
     required this.url,
     this.queryParameters,
     this.isLoadMore = false,
+    this.isSilent = false,
+    this.isIncremental = false,
   });
 
   @override
-  List<Object?> get props => [url, queryParameters, isLoadMore];
+  List<Object?> get props => [
+        url,
+        queryParameters,
+        isLoadMore,
+        isSilent,
+        isIncremental,
+      ];
 }
 
 class UserSendMessageEvent extends ChatEvent {

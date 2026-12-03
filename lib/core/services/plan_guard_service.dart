@@ -1,4 +1,3 @@
-import 'package:coach_devanshi_doshi/main.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/utils.dart';

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -7,6 +8,7 @@ import '../../../ui/screens/splash/splash_screen.dart';
 import '../../constants/utils.dart';
 import '../../services/loader_service.dart';
 import '../../services/preference_service.dart';
+import '../../services/pusher_service.dart';
 import '../models/api_exception.dart';
 
 class ErrorInterceptor extends Interceptor {
@@ -29,6 +31,7 @@ class ErrorInterceptor extends Interceptor {
 
           case 401:
             LoaderService.hide();
+            unawaited(PusherService.instance.stop());
             AppPreferences.clearPreferences();
             navigation.pushAndRemoveUntilSlideAnimation(navigatorKey.currentContext!, const SplashScreen());
             message = unauthorized;

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -12,6 +13,8 @@ import '../../../core/blocs/chat/chat_bloc.dart';
 import '../../../core/constants/urls.dart';
 import '../../../core/constants/utils.dart';
 import '../../../core/models/chat/chat_messages_model.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../core/services/pusher_service.dart';
 import '../../widgets/common_text.dart';
 import '../bottom_bar_screen.dart';
 
@@ -22,32 +25,133 @@ class ChatScreen extends StatefulWidget {
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
 
   final List<ChatMessageItem> _messages = [];
   final List<File> _selectedImages = [];
+  final Set<ChatMessageItem> _unreconciledSentMessages = {};
 
   bool _isSending = false;
   bool _isLoadingInitial = true;
   bool _isLoadingMore = false;
+  bool _isSyncing = false;
+  bool _pendingSync = false;
   int _currentPage = 1;
   int _lastPage = 1;
   String? _errorMessage;
+
+  StreamSubscription<Map<String, dynamic>>? _socketMessageSub;
+  StreamSubscription<void>? _socketConnectedSub;
+  Timer? _pollTimer;
 
   final ImagePicker _imagePicker = ImagePicker();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    PusherService.instance.isChatScreenOpen = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        PusherService.instance.unreadCount.value = 0;
+      }
+    });
+    NotificationService.setChatScreenOpen(true);
+
+    _ensurePusherStarted();
+    _socketMessageSub = PusherService.instance.newMessageStream.listen(_onSocketMessage);
+    _socketConnectedSub = PusherService.instance.connectedStream.listen((_) {
+      _syncNewMessages();
+    });
+
+    // Keep a slow poll (~60s) while the chat is open in case the socket drops.
+    _pollTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      if (mounted && !_isLoadingInitial) {
+        _syncNewMessages();
+      }
+    });
+
     _scrollController.addListener(_onScroll);
     _fetchMessages(page: 1);
   }
 
+  void _ensurePusherStarted() {
+    final userUuid = userData.value?.uuid;
+    if (userUuid != null && userUuid.isNotEmpty) {
+      PusherService.instance.start(userUuid);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _ensurePusherStarted();
+      _syncNewMessages();
+    }
+  }
+
+  void _onSocketMessage(Map<String, dynamic> event) {
+    appPrint("ChatScreen Pusher event ::: $event");
+    if (!mounted) return;
+
+    final eventUuid = event['uuid']?.toString();
+    if (eventUuid != null &&
+        eventUuid.isNotEmpty &&
+        _messages.any(
+          (m) => !m.isSending && !_unreconciledSentMessages.contains(m) && m.uuid == eventUuid,
+        )) {
+      return;
+    }
+
+    _syncNewMessages();
+  }
+
+  String? get _newestConfirmedUuid {
+    for (final m in _messages) {
+      if (!m.isSending &&
+          !m.hasError &&
+          !_unreconciledSentMessages.contains(m) &&
+          m.uuid != null &&
+          m.uuid!.isNotEmpty) {
+        return m.uuid;
+      }
+    }
+    return null;
+  }
+
+  void _syncNewMessages() {
+    if (!mounted || _isLoadingInitial) return;
+    if (_isSyncing) {
+      _pendingSync = true;
+      return;
+    }
+    _isSyncing = true;
+    final afterUuid = _newestConfirmedUuid;
+    BlocProvider.of<ChatBloc>(context).add(
+      UserGetMessagesEvent(
+        url: Urls.getMessage,
+        queryParameters: afterUuid != null
+            ? {"after_uuid": afterUuid}
+            : {"page": 1, "per_page": 30},
+        isLoadMore: false,
+        isSilent: true,
+        isIncremental: afterUuid != null,
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _pollTimer?.cancel();
+    _socketMessageSub?.cancel();
+    _socketConnectedSub?.cancel();
+    PusherService.instance.isChatScreenOpen = false;
+    NotificationService.setChatScreenOpen(false);
+
     _scrollController.removeListener(_onScroll);
     _messageController.dispose();
     _scrollController.dispose();
@@ -73,7 +177,11 @@ class _ChatScreenState extends State<ChatScreen> {
     _fetchMessages(page: _currentPage + 1, isLoadMore: true);
   }
 
-  void _fetchMessages({int page = 1, bool isLoadMore = false}) {
+  void _fetchMessages({
+    int page = 1,
+    bool isLoadMore = false,
+    bool isSilent = false,
+  }) {
     BlocProvider.of<ChatBloc>(context).add(
       UserGetMessagesEvent(
         url: Urls.getMessage,
@@ -82,6 +190,7 @@ class _ChatScreenState extends State<ChatScreen> {
           "per_page": 30,
         },
         isLoadMore: isLoadMore,
+        isSilent: isSilent,
       ),
     );
   }
@@ -418,6 +527,42 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
 
+  void _normalizeIncomingMessages(List<ChatMessageItem> incoming) {
+    final myUserId = userData.value?.id;
+    for (final msg in incoming) {
+      if (msg.isMine != null) {
+        msg.isMe = msg.isMine;
+      } else if (myUserId != null && msg.senderId != null && msg.senderId == myUserId) {
+        msg.isMe = true;
+      }
+    }
+  }
+
+  void _sortMessagesDescending() {
+    _messages.sort((a, b) {
+      final aPending = a.isSending || a.hasError || _unreconciledSentMessages.contains(a);
+      final bPending = b.isSending || b.hasError || _unreconciledSentMessages.contains(b);
+      if (aPending != bPending) {
+        return aPending ? -1 : 1;
+      }
+      final dtA = _parseDateTime(a.createdAt);
+      final dtB = _parseDateTime(b.createdAt);
+      if (dtA == null && dtB == null) return 0;
+      if (dtA == null) return 1;
+      if (dtB == null) return -1;
+      return dtB.compareTo(dtA);
+    });
+  }
+
+  void _triggerPendingSyncIfNeeded() {
+    if (_pendingSync && mounted) {
+      _pendingSync = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _syncNewMessages();
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<ChatBloc, ChatState>(
@@ -428,70 +573,160 @@ class _ChatScreenState extends State<ChatScreen> {
             _errorMessage = null;
           });
         } else if (state is ChatMessagesSuccess) {
+          PusherService.instance.unreadCount.value = 0;
+
           setState(() {
             _isLoadingInitial = false;
             _isLoadingMore = false;
+            _isSyncing = false;
             _errorMessage = null;
 
-            final meta = state.model.data?.meta;
-            if (meta != null) {
-              _currentPage = meta.currentPage ?? (state.isLoadMore ? _currentPage + 1 : 1);
-              _lastPage = meta.lastPage ?? 1;
-            }
-
             final incoming = List<ChatMessageItem>.from(state.model.data?.messages ?? []);
+            _normalizeIncomingMessages(incoming);
 
-            // Match if user sent message based on is_mine, user ID, or sender_type
-            final myUserId = userData.value?.id;
-            for (var msg in incoming) {
-              if (msg.isMine != null) {
-                msg.isMe = msg.isMine;
-              } else if (myUserId != null && msg.senderId != null && msg.senderId == myUserId) {
-                msg.isMe = true;
+            if (state.isIncremental) {
+              bool addedAny = false;
+              final existingUuids = _messages
+                  .where((m) => !m.isSending && !_unreconciledSentMessages.contains(m) && m.uuid != null)
+                  .map((m) => m.uuid!)
+                  .toSet();
+
+              for (final msg in incoming) {
+                final uuid = msg.uuid;
+                if (uuid != null && uuid.isNotEmpty && existingUuids.contains(uuid)) {
+                  final existingIndex = _messages.indexWhere((m) => m.uuid == uuid);
+                  if (existingIndex != -1 && msg.isRead != null) {
+                    _messages[existingIndex].isRead = msg.isRead;
+                    _messages[existingIndex].readAt = msg.readAt;
+                  }
+                  continue;
+                }
+
+                if (msg.isMe == true) {
+                  final matchIdx = _messages.indexWhere(
+                    (m) =>
+                        (m.isSending || _unreconciledSentMessages.contains(m)) &&
+                        (m.message ?? '').trim() == (msg.message ?? '').trim(),
+                  );
+                  if (matchIdx != -1) {
+                    _unreconciledSentMessages.remove(_messages[matchIdx]);
+                    _messages.removeAt(matchIdx);
+                  }
+                }
+
+                _messages.add(msg);
+                if (uuid != null && uuid.isNotEmpty) {
+                  existingUuids.add(uuid);
+                }
+                addedAny = true;
               }
-            }
 
-            // Ensure descending order (newest at index 0, oldest at end)
-            incoming.sort((a, b) {
-              final dtA = _parseDateTime(a.createdAt);
-              final dtB = _parseDateTime(b.createdAt);
-              if (dtA == null && dtB == null) return 0;
-              if (dtA == null) return 1;
-              if (dtB == null) return -1;
-              return dtB.compareTo(dtA);
-            });
-
-            if (state.isLoadMore) {
-              final existingUuids = _messages.map((m) => m.uuid).toSet();
-              for (var msg in incoming) {
+              _sortMessagesDescending();
+              if (addedAny &&
+                  (!_scrollController.hasClients || _scrollController.offset < 120)) {
+                _scrollToBottom(animated: true);
+              }
+            } else if (state.isLoadMore) {
+              final meta = state.model.data?.meta;
+              if (meta != null) {
+                _currentPage = meta.currentPage ?? (_currentPage + 1);
+                _lastPage = meta.lastPage ?? _lastPage;
+              }
+              final existingUuids = _messages
+                  .where((m) => !m.isSending && !_unreconciledSentMessages.contains(m) && m.uuid != null)
+                  .map((m) => m.uuid!)
+                  .toSet();
+              for (final msg in incoming) {
                 if (msg.uuid == null || !existingUuids.contains(msg.uuid)) {
+                  _messages.add(msg);
+                  if (msg.uuid != null) existingUuids.add(msg.uuid!);
+                }
+              }
+              _sortMessagesDescending();
+            } else {
+              final meta = state.model.data?.meta;
+              if (meta != null) {
+                _currentPage = meta.currentPage ?? 1;
+                _lastPage = meta.lastPage ?? 1;
+              }
+              final pending = _messages
+                  .where((m) => m.isSending || m.hasError)
+                  .toList();
+              _unreconciledSentMessages.clear();
+              _messages.clear();
+              _messages.addAll(pending);
+
+              final seenUuids = <String>{};
+              for (final msg in incoming) {
+                final uuid = msg.uuid;
+                if (uuid == null || uuid.isEmpty || seenUuids.add(uuid)) {
                   _messages.add(msg);
                 }
               }
-            } else {
-              final pending = _messages.where((m) => m.isSending || m.hasError).toList();
-              _messages.clear();
-              _messages.addAll(pending);
-              _messages.addAll(incoming);
-              _scrollToBottom(animated: false);
+              _sortMessagesDescending();
+              if (!state.isSilent) {
+                _scrollToBottom(animated: false);
+              }
             }
           });
+          _triggerPendingSyncIfNeeded();
         } else if (state is ChatMessagesFailed) {
           setState(() {
             _isLoadingInitial = false;
             _isLoadingMore = false;
-            _errorMessage = state.message;
-          });
-        } else if (state is ChatMessageSentSuccess) {
-          setState(() {
-            _isSending = false;
-            if (state.localMessage != null) {
-              state.localMessage!.isSending = false;
-              state.localMessage!.hasError = false;
+            _isSyncing = false;
+            if (!state.isSilent || _messages.isEmpty) {
+              _errorMessage = state.message;
             }
           });
-          // Refresh page 1 from server
-          _fetchMessages(page: 1, isLoadMore: false);
+          _triggerPendingSyncIfNeeded();
+        } else if (state is ChatMessageSentSuccess) {
+          final local = state.localMessage;
+          final sent = state.sentMessage;
+          bool shouldSyncAfterSend = false;
+
+          setState(() {
+            _isSending = false;
+            if (local != null) {
+              local.isSending = false;
+              local.hasError = false;
+            }
+
+            if (sent != null) {
+              sent.isMe = sent.isMine ?? true;
+              final sentUuid = sent.uuid;
+              final alreadyPresent = sentUuid != null &&
+                  sentUuid.isNotEmpty &&
+                  _messages.any((m) => m != local && m.uuid == sentUuid);
+
+              if (alreadyPresent) {
+                if (local != null) {
+                  _unreconciledSentMessages.remove(local);
+                  _messages.remove(local);
+                }
+              } else if (local != null) {
+                _unreconciledSentMessages.remove(local);
+                final idx = _messages.indexOf(local);
+                if (idx != -1) {
+                  _messages[idx] = sent;
+                } else {
+                  _messages.insert(0, sent);
+                }
+              } else {
+                _messages.insert(0, sent);
+              }
+              _sortMessagesDescending();
+            } else {
+              if (local != null) {
+                _unreconciledSentMessages.add(local);
+              }
+              shouldSyncAfterSend = true;
+            }
+          });
+
+          if (shouldSyncAfterSend) {
+            _syncNewMessages();
+          }
         } else if (state is ChatMessageSentFailed) {
           setState(() {
             _isSending = false;
@@ -637,7 +872,11 @@ class _ChatScreenState extends State<ChatScreen> {
           tooltip: "Refresh messages",
           onPressed: () {
             _currentPage = 1;
-            _fetchMessages(page: 1, isLoadMore: false);
+            _fetchMessages(
+              page: 1,
+              isLoadMore: false,
+              isSilent: _messages.isNotEmpty,
+            );
           },
         ),
         const SizedBox(width: 4),
@@ -662,7 +901,7 @@ class _ChatScreenState extends State<ChatScreen> {
       color: appColors.primary,
       onRefresh: () async {
         _currentPage = 1;
-        _fetchMessages(page: 1, isLoadMore: false);
+        _fetchMessages(page: 1, isLoadMore: false, isSilent: true);
       },
       child: ListView.builder(
         controller: _scrollController,
