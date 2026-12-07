@@ -21,16 +21,14 @@ class PusherService {
   final PusherChannelsFlutter _pusher = PusherChannelsFlutter.getInstance();
   final Dio _authDio = Dio(
     BaseOptions(
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(seconds: 30),
-      sendTimeout: const Duration(seconds: 30),
+      connectTimeout: const Duration(seconds: 60),
+      receiveTimeout: const Duration(seconds: 60),
+      sendTimeout: const Duration(seconds: 60),
     ),
   );
 
-  final StreamController<Map<String, dynamic>> _newMessageController =
-      StreamController<Map<String, dynamic>>.broadcast();
-  final StreamController<void> _connectedController =
-      StreamController<void>.broadcast();
+  final StreamController<Map<String, dynamic>> _newMessageController = StreamController<Map<String, dynamic>>.broadcast();
+  final StreamController<void> _connectedController = StreamController<void>.broadcast();
 
   final ValueNotifier<int> unreadCount = ValueNotifier<int>(0);
 
@@ -38,8 +36,7 @@ class PusherService {
   bool _isConnected = false;
   bool isChatScreenOpen = false;
 
-  Stream<Map<String, dynamic>> get newMessageStream =>
-      _newMessageController.stream;
+  Stream<Map<String, dynamic>> get newMessageStream => _newMessageController.stream;
   Stream<void> get connectedStream => _connectedController.stream;
   bool get isConnected => _isConnected;
   String? get activeChannel => _channel;
@@ -198,18 +195,14 @@ class PusherService {
         if (data is int) {
           count = data;
         } else if (data is Map) {
-          final rawCount =
-              data['unread_count'] ??
-              data['count'] ??
-              data['unread_chat_messages'];
+          final rawCount = data['unread_count'] ?? data['count'] ?? data['unread_chat_messages'];
           if (rawCount is int) {
             count = rawCount;
           } else if (rawCount != null) {
             count = int.tryParse(rawCount.toString());
           }
         } else {
-          final rawCount =
-              raw['unread_count'] ?? raw['count'] ?? raw['unread_chat_messages'];
+          final rawCount = raw['unread_count'] ?? raw['count'] ?? raw['unread_chat_messages'];
           if (rawCount is int) {
             count = rawCount;
           } else if (rawCount != null) {
