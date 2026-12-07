@@ -1,5 +1,5 @@
 import 'package:coach_devanshi_doshi/ui/screens/home/plan_history_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';

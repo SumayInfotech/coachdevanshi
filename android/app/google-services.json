@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "43351019791-jd4n4quk29pur5gojf0d0cablps1tn3p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.coach.devanshi.doshi",
+            "certificate_hash": "cf272ee386c6895842ce195fbd4cb3593ca030db"
+          }
+        },
+        {
           "client_id": "43351019791-n0jm9o4vabrkrdtac2isstejvdf7terc.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

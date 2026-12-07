@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:coach_devanshi_doshi/ui/screens/chat/chat_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/blocs/auth/fcm_token/fcm_token_bloc.dart';
