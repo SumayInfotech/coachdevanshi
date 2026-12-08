@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 import 'dart:ui';
 
@@ -5,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pinput/pinput.dart';
-
+import 'package:flutter/material.dart' as material;
 import '../../../../main.dart';
 import '../../../core/blocs/auth/login/login_bloc.dart';
 import '../../../core/blocs/auth/resend_sign_up_otp/resend_sign_up_otp_bloc.dart';
@@ -390,32 +392,64 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Pinput(
-                        length: 6,
-                        controller: _otpController,
-                        focusNode: _focusNode,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        keyboardType: TextInputType.phone,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        cursor: Container(
-                          width: 3,
-                          color: appColors.primary,
-                          margin: EdgeInsets.symmetric(vertical: 13),
-                        ),
-                        defaultPinTheme: defaultPinTheme,
-                        focusedPinTheme: focusedPinTheme,
-                        errorPinTheme: defaultPinTheme.copyWith(
-                          decoration: defaultPinTheme.decoration!.copyWith(
-                            border: Border.all(color: appColors.red),
+                      material.Material(
+                        type: material.MaterialType.transparency,
+                        child: Pinput(
+                          length: 6,
+                          controller: _otpController,
+                          focusNode: _focusNode,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          keyboardType: TextInputType.phone,
+                          autofillHints: const [AutofillHints.oneTimeCode],
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          cursor: Container(
+                            width: 3,
+                            color: appColors.primary,
+                            margin: const EdgeInsets.symmetric(vertical: 13),
                           ),
+                          defaultPinTheme: defaultPinTheme,
+                          focusedPinTheme: focusedPinTheme,
+                          errorPinTheme: defaultPinTheme.copyWith(
+                            decoration: defaultPinTheme.decoration!.copyWith(
+                              border: Border.all(color: appColors.red),
+                            ),
+                          ),
+                          forceErrorState: otpError != null,
+                          onChanged: (value) {
+                            if (otpError != null) {
+                              validation();
+                            }
+                          },
                         ),
-                        forceErrorState: otpError != null,
-                        onChanged: (value) {
-                          if (otpError != null) {
-                            validation();
-                          }
-                        },
                       ),
+                      // Pinput(
+                      //   length: 6,
+                      //   controller: _otpController,
+                      //   focusNode: _focusNode,
+                      //   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      //   keyboardType: TextInputType.phone,
+                      //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //   cursor: Container(
+                      //     width: 3,
+                      //     color: appColors.primary,
+                      //     margin: EdgeInsets.symmetric(vertical: 13),
+                      //   ),
+                      //   defaultPinTheme: defaultPinTheme,
+                      //   focusedPinTheme: focusedPinTheme,
+                      //   errorPinTheme: defaultPinTheme.copyWith(
+                      //     decoration: defaultPinTheme.decoration!.copyWith(
+                      //       border: Border.all(color: appColors.red),
+                      //     ),
+                      //   ),
+                      //   forceErrorState: otpError != null,
+                      //   onChanged: (value) {
+                      //     if (otpError != null) {
+                      //       validation();
+                      //     }
+                      //   },
+                      // ),
                       if (otpError != null) ...[
                         const SizedBox(height: 8),
                         CommonText(

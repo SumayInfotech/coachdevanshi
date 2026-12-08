@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../main.dart';
+import '../../../core/constants/urls.dart';
 import '../../../core/constants/utils.dart';
 import '../../widgets/common_app_bar.dart';
 import '../../widgets/common_text.dart';
@@ -131,7 +132,7 @@ class _ClientConsentScreenState extends State<ClientConsentScreen> {
                     ),
                     recognizer: TapGestureRecognizer()..onTap = () {
                       navigation.pushSlideAnimation(context, const CommonWebView(
-                        title: "Privacy Notice", url: "https://www.google.com/"
+                        title: "Privacy Notice", url: Urls.privacyNotice
                       ));
                     },
                   ),

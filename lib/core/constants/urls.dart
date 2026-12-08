@@ -3,6 +3,10 @@ class Urls {
   // static const baseUrl = "https://coach-devanshi-doshi.websitetestplace.in/api/v1";
   static const baseUrl = "https://app.coachdevanshi.com/api/v1";
 
+  static const privacyPolicy = "https://www.google.com/";
+  static const privacyNotice = "https://www.google.com/";
+  static const termsOfService = "https://www.google.com/";
+
   static const signUp = "$baseUrl/auth/signup";
   static const signUpVerifyOTP = "$baseUrl/auth/verify-signup-otp";
   static const resendSignUpOtp = "$baseUrl/auth/resend-signup-otp";

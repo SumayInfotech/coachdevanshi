@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -47,8 +49,10 @@ class _MyAppState extends State<MyApp> {
         builder: (context, child) {
           return MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: .linear(1.0)),
-            child: KeyboardDismissOnTap(
-              child: child!,
+            child: MaterialUiCompatibilityBridge(
+              child: KeyboardDismissOnTap(
+                child: child!,
+              ),
             ),
           );
         },

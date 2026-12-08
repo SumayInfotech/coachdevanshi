@@ -437,7 +437,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        navigation.pushSlideAnimation(context, CommonWebView(title: "Terms of Service", url: "https://www.google.com/"));
+                        navigation.pushSlideAnimation(context, CommonWebView(title: "Terms of Service", url: Urls.termsOfService));
                       },
                       child: const CommonText(
                         "Terms of Service",
@@ -457,7 +457,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                     GestureDetector(
                       onTap: () {
-                        navigation.pushSlideAnimation(context, CommonWebView(title: "Privacy Policy", url: "https://www.google.com/"));
+                        navigation.pushSlideAnimation(context, CommonWebView(title: "Privacy Policy", url: Urls.privacyPolicy));
                       },
                       child: const CommonText(
                         "Privacy Policy",

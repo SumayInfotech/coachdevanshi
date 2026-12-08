@@ -174,7 +174,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           onTap: () {
                             navigation.pushSlideAnimation(context, CommonWebView(
                               title: "Terms of Service",
-                              url: "https://www.google.com/"
+                              url: Urls.termsOfService,
                             ));
                           },
                           child: const CommonText(
@@ -197,7 +197,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           onTap: () {
                             navigation.pushSlideAnimation(context, CommonWebView(
                               title: "Privacy Policy",
-                              url: "https://www.google.com/"
+                              url: Urls.privacyPolicy
                             ));
                           },
                           child: const CommonText(

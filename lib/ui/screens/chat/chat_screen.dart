@@ -729,7 +729,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         },
         child: KeyboardDismissOnTap(
           child: Scaffold(
-            backgroundColor: const Color(0xFFF9F6F0),
+            backgroundColor: Colors.white,
             appBar: _buildChatAppBar(),
             body: Column(
               children: [
@@ -774,12 +774,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 height: 42,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFFFDADB).withValues(alpha: 0.4),
+                  color: const Color(0xFFFFFFFF).withValues(alpha: 0.4),
                   border: Border.all(color: appColors.primary.withValues(alpha: 0.2), width: 1.5),
                 ),
                 child: ClipOval(
                   child: Image.asset(
-                    appImages.userAvatarPlaceholder,
+                    appImages.coachDevanshiLogo,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => Center(
                       child: Icon(Icons.person, color: appColors.primary, size: 24),
@@ -886,7 +886,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         controller: _scrollController,
         reverse: true,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         itemCount: _messages.length + (_isLoadingMore ? 1 : 0),
         itemBuilder: (context, index) {
           // Pagination loader at top of chat history (highest index in reverse: true)
@@ -954,7 +954,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final hasAttachments = (message.attachments != null && message.attachments!.isNotEmpty) ||
         (message.localAttachments != null && message.localAttachments!.isNotEmpty);
 
-    final bubbleBg = isMe ? appColors.primary : appColors.white;
+    final bubbleBg = isMe
+        ? appColors.primary
+        : Color.alphaBlend(appColors.neutral.withValues(alpha: 0.08), appColors.white);
     final textColor = isMe ? Colors.white : const Color(0xFF1D1B1A);
     final timeColor = isMe ? Colors.white.withValues(alpha: 0.8) : const Color(0xFF8A827F);
 
@@ -966,18 +968,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         children: [
           if (!isMe) ...[
             Container(
-              width: 28,
-              height: 28,
+              width: 36,
+              height: 36,
               margin: const EdgeInsets.only(right: 8, bottom: 4),
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFFFDADB).withValues(alpha: 0.5),
+                color: Colors.white,
+                border: Border.all(color: appColors.primary.withValues(alpha: 0.18)),
               ),
               child: ClipOval(
                 child: Image.asset(
-                  appImages.userAvatarPlaceholder,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Icon(Icons.person, color: appColors.primary, size: 16),
+                  appImages.coachDevanshiLogo,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => Icon(Icons.person, color: appColors.primary, size: 18),
                 ),
               ),
             ),
@@ -1003,7 +1007,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   ),
                 ],
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: Column(
                 crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                 children: [

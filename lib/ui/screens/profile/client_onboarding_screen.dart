@@ -501,6 +501,14 @@ class _ClientOnboardingScreenState extends State<ClientOnboardingScreen> {
               valueListenable: onboardingMasterStatus,
               builder: (context, model, _) {
                 final masterStatus = model?.data;
+
+                final hour = DateTime.now().hour;
+                final greeting = hour < 12
+                    ? 'Good morning'
+                    : hour < 18
+                      ? 'Good afternoon'
+                      : 'Good evening';
+
                 return ValueListenableBuilder(
                   valueListenable: onboardingMastersModel,
                   builder: (context, onboardingMasters, _) {
@@ -564,7 +572,7 @@ class _ClientOnboardingScreenState extends State<ClientOnboardingScreen> {
                           valueListenable: userData,
                           builder: (context, user, _) {
                             return CommonText(
-                              "Good morning, ${user?.name?.split(" ").first ?? "-"}",
+                              "$greeting, ${user?.name?.split(" ").first ?? "-"}",
                               style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w600,
