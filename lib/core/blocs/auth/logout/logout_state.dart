@@ -16,8 +16,8 @@ final class LogoutLoading extends LogoutState {
 
 final class LogoutSuccess extends LogoutState {
   final CommonModel model;
-
-  const new({required this.model});
+  final bool isAccountDelete;
+  const new({required this.model, required this.isAccountDelete});
 
   @override
   List<Object> get props => [];

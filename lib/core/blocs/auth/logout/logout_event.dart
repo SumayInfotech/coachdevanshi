@@ -7,9 +7,10 @@ sealed class LogoutEvent extends Equatable {
 class UserLogoutEvent extends LogoutEvent {
 
   final String url;
+  final bool isAccountDelete;
   final Map<String, dynamic> body;
 
-  const new({required this.url, required this.body});
+  const new({required this.url, required this.body, required this.isAccountDelete});
 
   @override
   // TODO: implement props

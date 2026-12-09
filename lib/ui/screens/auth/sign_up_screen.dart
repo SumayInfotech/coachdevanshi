@@ -427,8 +427,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   "By creating an account, you agree to our",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF857373),
+                    fontSize: 12,
+                    color: Color(0xFF8B8B8B),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -437,46 +437,53 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        navigation.pushSlideAnimation(context, CommonWebView(title: "Terms of Service", url: Urls.termsOfService));
+                        navigation.pushSlideAnimation(context, CommonWebView(
+                          title: "Terms of Service",
+                          url: Urls.termsOfService,
+                        ));
                       },
                       child: const CommonText(
                         "Terms of Service",
                         style: TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF1D1B1A),
+                          fontSize: 12,
+                          color: Color(0xFF4A4A4A),
                           decoration: TextDecoration.underline,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const CommonText(
-                      " and ",
+                    const CommonText(" and ",
                       style: TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF857373),
+                        fontSize: 12,
+                        color: Color(0xFF8B8B8B),
                       ),
                     ),
                     GestureDetector(
                       onTap: () {
-                        navigation.pushSlideAnimation(context, CommonWebView(title: "Privacy Policy", url: Urls.privacyPolicy));
+                        navigation.pushSlideAnimation(context, CommonWebView(
+                            title: "Privacy Policy",
+                            url: Urls.privacyPolicy
+                        ));
                       },
                       child: const CommonText(
                         "Privacy Policy",
                         style: TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF1D1B1A),
+                          fontSize: 12,
+                          color: Color(0xFF4A4A4A),
                           decoration: TextDecoration.underline,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const CommonText(
-                      ".",
+                    const CommonText(".",
                       style: TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF857373),
+                        fontSize: 12,
+                        color: Color(0xFF8B8B8B),
                       ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 32),
                 const SizedBox(height: 32),
               ],
             ),

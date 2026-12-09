@@ -25,7 +25,7 @@ class LogoutBloc extends Bloc<LogoutEvent, LogoutState> {
     final response = await _authRepo.logout(url: event.url, body: event.body);
     if (response.status) {
       PlanGuard.clear();
-      emit(LogoutSuccess(model: response.data));
+      emit(LogoutSuccess(model: response.data, isAccountDelete: event.isAccountDelete));
     } else {
       emit(LogoutFailed(message: response.message));
     }

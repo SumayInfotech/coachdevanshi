@@ -3,9 +3,9 @@ class Urls {
   // static const baseUrl = "https://coach-devanshi-doshi.websitetestplace.in/api/v1";
   static const baseUrl = "https://app.coachdevanshi.com/api/v1";
 
-  static const privacyPolicy = "https://www.google.com/";
-  static const privacyNotice = "https://www.google.com/";
-  static const termsOfService = "https://www.google.com/";
+  static const privacyPolicy = "https://coachdevanshi.com/privacy-policy/";
+  static const privacyNotice = "https://coachdevanshi.com/privacy-policy/";
+  static const termsOfService = "https://coachdevanshi.com/terms-and-conditions/";
 
   static const signUp = "$baseUrl/auth/signup";
   static const signUpVerifyOTP = "$baseUrl/auth/verify-signup-otp";

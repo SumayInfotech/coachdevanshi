@@ -418,7 +418,8 @@ class _ClientOnboardingScreenState extends State<ClientOnboardingScreen> {
           listener: (context, state) {
             if (state is LogoutSuccess) {
               callLogout();
-              showSnackBar(context: context, isError: false, message: state.model.message ?? "");
+              final message = state.isAccountDelete ? "Account Deleted Successfully" : (state.model.message ?? "");
+              showSnackBar(context: context, isError: false, message: message);
               LoaderService.hide();
               navigation.pushAndRemoveUntilSlideAnimation(context, const WelcomeScreen());
             } else if (state is LogoutFailed) {
@@ -824,6 +825,7 @@ class _ClientOnboardingScreenState extends State<ClientOnboardingScreen> {
                                 BlocProvider.of<LogoutBloc>(context).add(
                                   UserLogoutEvent(
                                     url: Urls.logout,
+                                    isAccountDelete: false,
                                     body: {
                                       "fcm_token": AppPreferences.getString(AppPreferences.fcmToken),
                                     },
@@ -850,6 +852,62 @@ class _ClientOnboardingScreenState extends State<ClientOnboardingScreen> {
                                 const SizedBox(width: 8),
                                 CommonText(
                                   "Log Out",
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    color: appColors.primary,
+                                  ),
+                                  fontFamily: fontFamilyPlusJakartaSans,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        // Delete Account Button
+                        const SizedBox(height: 24),
+                        buildInkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () {
+                            commonDialog(
+                              context: context,
+                              icon: Icons.delete,
+                              title: "Delete Account",
+                              subtitle: "Are you sure you want to delete your account? This action cannot be undone.",
+                              onPressed: () async {
+                                LoaderService.show(context);
+                                await PusherService.instance.stop();
+                                if (!context.mounted) return;
+                                BlocProvider.of<LogoutBloc>(context).add(
+                                  UserLogoutEvent(
+                                    url: Urls.logout,
+                                    isAccountDelete: true,
+                                    body: {
+                                      "fcm_token": AppPreferences.getString(AppPreferences.fcmToken),
+                                    },
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8F2EF),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.delete,
+                                  size: 20,
+                                  color: appColors.primary,
+                                ),
+                                const SizedBox(width: 8),
+                                CommonText(
+                                  "Delete Account",
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
