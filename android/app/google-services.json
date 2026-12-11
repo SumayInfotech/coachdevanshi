@@ -30,11 +30,27 @@
           }
         },
         {
+          "client_id": "43351019791-e6aoqn2udtso2icsv8hh4qr4cc2r5422.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.coach.devanshi.doshi",
+            "certificate_hash": "e97ba1f375aeaba800b6ae3f42e646175853166f"
+          }
+        },
+        {
           "client_id": "43351019791-jd4n4quk29pur5gojf0d0cablps1tn3p.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.coach.devanshi.doshi",
             "certificate_hash": "cf272ee386c6895842ce195fbd4cb3593ca030db"
+          }
+        },
+        {
+          "client_id": "43351019791-mcm6a7tae6i4sldu1a61dihda79om6rh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.coach.devanshi.doshi",
+            "certificate_hash": "c6af9fc827d57a6439794fc8e45fb9d8660a2bb3"
           }
         },
         {
@@ -63,10 +79,10 @@
               "client_type": 3
             },
             {
-              "client_id": "43351019791-hq2tqguma1qp6jmsssuoajtk81f5s90t.apps.googleusercontent.com",
+              "client_id": "43351019791-qgf9m9c283g0n0bchr9nq0bj41mqllv7.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.coachDevanshiDoshi"
+                "bundle_id": "com.coach.devanshi.doshi"
               }
             }
           ]

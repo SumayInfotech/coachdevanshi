@@ -53,8 +53,8 @@ class _ThreeDayFoodDiaryScreenState extends State<ThreeDayFoodDiaryScreen> {
 
   // Reflections
   final List<String> _sensationsList = [
-    "Bloating", "✓ Light & energized", "Brain fog",
-    "Acid reflux", "✓ Calm & nourished", "Sluggish"
+    "Bloating", "Light & energized", "Brain fog",
+    "Acid reflux", "Calm & nourished", "Sluggish"
   ];
   final Set<String> _selectedSensations = {};
 
