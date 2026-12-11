@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "43351019791-2m568cg5a94bjbpqu0pgeg2k3rmpchu9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.coach.devanshi.doshi",
+            "certificate_hash": "d67164f75bd0c58e2b4703bea97ce3418ccda84c"
+          }
+        },
+        {
+          "client_id": "43351019791-84t3bvtia3vcaq4rq2tafieqrk9vt5o3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.coach.devanshi.doshi",
+            "certificate_hash": "0e6f2ad1cf449fcd3f7a5584b3f9e1b98c416783"
+          }
+        },
+        {
           "client_id": "43351019791-jd4n4quk29pur5gojf0d0cablps1tn3p.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

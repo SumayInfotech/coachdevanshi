@@ -56,14 +56,13 @@ class DefaultFirebaseOptions {
     projectId: 'coach-devanshi',
     storageBucket: 'coach-devanshi.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDdkGgJyLrdoCz4JBW3G4iHWy7KIpEsF1o',
     appId: '1:43351019791:ios:4d5ba161dac958348dee7a',
     messagingSenderId: '43351019791',
     projectId: 'coach-devanshi',
     storageBucket: 'coach-devanshi.firebasestorage.app',
-    androidClientId: '43351019791-65j5r7r3ali9g4ib8tefpfnjbgqfohvc.apps.googleusercontent.com',
+    androidClientId: '43351019791-2m568cg5a94bjbpqu0pgeg2k3rmpchu9.apps.googleusercontent.com',
     iosClientId: '43351019791-qgf9m9c283g0n0bchr9nq0bj41mqllv7.apps.googleusercontent.com',
     iosBundleId: 'com.coach.devanshi.doshi',
   );
