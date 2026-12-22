@@ -266,11 +266,13 @@ class _HealthSafetyIntakeScreenState extends State<HealthSafetyIntakeScreen> {
       _allergyDetailsError = null;
     }
 
-    if (_selectedHormonalStage == null) {
-      _hormonalStageError = "Please select a hormonal stage";
-      isValid = false;
-    } else {
-      _hormonalStageError = null;
+    if (widget.hormonalLifeStage.isNotEmpty) {
+      if (_selectedHormonalStage == null) {
+        _hormonalStageError = "Please select a hormonal stage";
+        isValid = false;
+      } else {
+        _hormonalStageError = null;
+      }
     }
 
     setState(() {});
